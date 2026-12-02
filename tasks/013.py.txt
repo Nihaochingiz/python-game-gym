@@ -1,0 +1,2 @@
+def dash_streak(events):
+    raise NotImplementedError

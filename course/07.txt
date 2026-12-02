@@ -1,0 +1,112 @@
+# Итераторы, декораторы и контекстные менеджеры
+
+Генератор на `yield` вычисляет следующий элемент по запросу. Он полезен для больших и бесконечных потоков. Декоратор оборачивает вызов функции. `functools.wraps` сохраняет метаданные исходной функции. Контекстный менеджер выполняет очистку при выходе из `with`, обычно через `finally`.
+
+```python
+def position_ids(start):
+    while True:
+        yield start
+        start += 1
+```
+
+Для бесконечного итератора забирайте ограниченный префикс через `itertools.islice`. Для декоратора проверяйте повторные вызовы и именованные аргументы.
+@@
+Hades
+Поток номеров комнат
+def room_ids(start):
+Верните бесконечный итератор целых номеров, начиная с start и увеличивая значение на 1. Сам вызов должен завершаться сразу.
+Можно использовать yield в while или itertools.count.
+from itertools import count↵↵def room_ids(start):↵    return count(start)
+[next(room_ids(3))] => [3]
+(lambda ids: (next(ids), next(ids), next(ids)))(room_ids(-2)) => (-2, -1, 0)
+iter((ids := room_ids(5))) is ids => True
+@@
+Terraria
+Ленивый фильтр руды
+def ore_stream(events):
+На входе итерируемые пары (kind, name). Верните итератор имён только для kind='ore'. До первого запроса элемента не читайте вход. Поддержите однопроходные данные.
+Поместите фильтр внутри генератора.
+def ore_stream(events):↵    for kind, name in events:↵        if kind == 'ore':↵            yield name
+list(ore_stream([('rock', 'a'), ('ore', 'tin')])) => ['tin']
+list(ore_stream(iter([('ore', 'iron'), ('ore', 'iron')]))) => ['iron', 'iron']
+(lambda events: (stream := ore_stream(events), next(events), list(stream))[1:])(iter([('ore', 'first'), ('ore', 'second')])) => (('ore', 'first'), ['second'])
+@@
+League of Legends
+Группы событий матча
+def batches(events, size):
+Верните итератор кортежей из элементов events в исходном порядке по size штук. Последняя неполная группа сохраняется. size — положительное целое, при другом целом значении вызовите ValueError при начале обхода. Вход читайте без предварительного преобразования в список.
+Последовательно берите itertools.islice по size элементов.
+from itertools import islice↵↵def batches(events, size):↵    if size <= 0:↵        raise ValueError('invalid batch size')↵    iterator = iter(events)↵    while batch := tuple(islice(iterator, size)):↵        yield batch
+list(batches(iter('ABCDE'), 2)) => [('A', 'B'), ('C', 'D'), ('E',)]
+list(batches([], 2)) => []
+list(batches([1], 0)) => raises ValueError
+@@
+Minecraft
+Кэш рецептов
+def memo_recipe(func):
+Декоратор для чистой функции с одним хешируемым позиционным аргументом. Повторный аргумент должен взять результат из кэша. У каждой обёртки свой кэш. Сохраните имя функции. Исключения не кэшируются.
+Используйте functools.wraps и проверку key in cache.
+from functools import wraps↵↵def memo_recipe(func):↵    cache = {}↵↵    @wraps(func)↵    def wrapped(key):↵        if key not in cache:↵            cache[key] = func(key)↵        return cache[key]↵↵    return wrapped
+memo_recipe(str).__name__ => 'str'
+(lambda calls: (lambda f: (f('wood'), f('wood'), f('rock'), calls))(memo_recipe(lambda key: calls.append(key)) ))([]) => (None, None, None, ['wood', 'rock'])
+(memo_recipe(lambda x: x + 1)(2), memo_recipe(lambda x: x + 2)(2)) => (3, 4)
+@@
+The Sims
+Временный режим паузы
+def paused(settings):
+Верните контекстный менеджер для словаря с ключом 'paused'. Внутри with значение становится True, при выходе восстанавливается первоначальное, в том числе при исключении. Передайте из yield тот же словарь и не подавляйте исключения.
+contextlib.contextmanager позволяет оформить try/finally вокруг yield.
+from contextlib import contextmanager↵↵@contextmanager↵def paused(settings):↵    previous = settings['paused']↵    settings['paused'] = True↵    try:↵        yield settings↵    finally:↵        settings['paused'] = previous
+(lambda s: (lambda c: (c.__enter__() is s, s['paused'], bool(c.__exit__(None, None, None)), s['paused']))(paused(s)))({'paused': False}) => (True, True, False, False)
+(lambda s: (lambda c: (c.__enter__() is s, bool(c.__exit__(ValueError, ValueError('x'), None)), s['paused']))(paused(s)))({'paused': False}) => (True, False, False)
+(lambda s: (lambda c: (c.__enter__() is s, bool(c.__exit__(None, None, None)), s['paused']))(paused(s)))({'paused': True}) => (True, False, True)
+@@
+Trackmania
+Попарные разницы
+def time_deltas(times):
+Верните список разниц между соседними замерами, каждое значение равно следующему замеру минус предыдущий. Вход — итерируемая последовательность, включая однопроходную.
+В itertools.pairwise уже есть обход соседних пар.
+from itertools import pairwise↵↵def time_deltas(times):↵    return [current - previous for previous, current in pairwise(times)]
+time_deltas(iter([20, 17, 22])) => [-3, 5]
+time_deltas([4]) => []
+time_deltas([]) => []
+@@
+Overcooked
+Заказы по партиям
+def order_chain(stations):
+На входе итерируемая последовательность станций, каждая станция итерируема и выдаёт заказы. Верните плоский ленивый итератор, который выдаёт заказы по станциям без перемешивания.
+В генераторе можно распространить вложенный итератор через yield from.
+def order_chain(stations):↵    for station in stations:↵        yield from station
+list(order_chain([['A', 'B'], [], ['C']])) => ['A', 'B', 'C']
+list(order_chain(iter([iter('XY'), iter('Z')]))) => ['X', 'Y', 'Z']
+(lambda src: (out := order_chain(src), list(next(src)), list(out))[1:])(iter([['first'], ['second']])) => (['first'], ['second'])
+@@
+Sea of Thieves
+Множитель награды
+def reward_multiplier(factor):
+Верните декоратор для функции, возвращающей целое. Обёртка передаёт все позиционные и именованные аргументы, возвращает результат, умноженный на factor, и сохраняет имя исходной функции.
+Сначала примите factor, потом функцию, затем *args и **kwargs.
+from functools import wraps↵↵def reward_multiplier(factor):↵    def decorate(func):↵        @wraps(func)↵        def wrapped(*args, **kwargs):↵            return factor * func(*args, **kwargs)↵        return wrapped↵    return decorate
+reward_multiplier(3)(lambda a, b=1: a + b)(2, b=5) => 21
+reward_multiplier(0)(lambda: 5)() => 0
+reward_multiplier(2)(abs).__name__ => 'abs'
+@@
+Slay the Spire
+Сумма очков по ходу
+def running_block(cards):
+Верните ленивый итератор сумм с начала партии после каждой карты. Вход — итерируемая последовательность целых. До первой карты ничего не выдавайте.
+itertools.accumulate выдаёт накопленные суммы без начального нуля.
+from itertools import accumulate↵↵def running_block(cards):↵    return accumulate(cards)
+list(running_block([3, 4, -2])) => [3, 7, 5]
+list(running_block([])) => []
+(lambda cards: (stream := running_block(cards), next(cards), list(stream))[1:])(iter([1, 2, 3])) => (1, [2, 5])
+@@
+Death Stranding
+Развёртывание груза
+def cargo_units(manifest):
+Из итерируемых пар (имя, неотрицательное целое количество) лениво выдавайте имя указанное число раз. Сохраняйте порядок партий. Нулевые партии пропускайте.
+Вложенный for с range не создаёт список всех единиц сразу.
+def cargo_units(manifest):↵    for item, amount in manifest:↵        for _ in range(amount):↵            yield item
+list(cargo_units([('metal', 2), ('water', 0), ('food', 1)])) => ['metal', 'metal', 'food']
+list(cargo_units(iter([]))) => []
+next(cargo_units([('bulk', 10**12)])) => 'bulk'

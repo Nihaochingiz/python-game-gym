@@ -1,0 +1,10 @@
+class Score:
+    def __init__(self):
+        raise NotImplementedError
+    def goal(self, team):
+        raise NotImplementedError
+class Scoreboard:
+    def __init__(self, score):
+        raise NotImplementedError
+    def render(self):
+        raise NotImplementedError

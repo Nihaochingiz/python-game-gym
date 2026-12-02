@@ -1,0 +1,2 @@
+def depth_sensor(start):
+    raise NotImplementedError

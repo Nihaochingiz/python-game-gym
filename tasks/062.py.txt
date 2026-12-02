@@ -1,0 +1,2 @@
+def ore_stream(events):
+    raise NotImplementedError

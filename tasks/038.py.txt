@@ -1,0 +1,2 @@
+def extra_lives(coins, threshold=100):
+    raise NotImplementedError

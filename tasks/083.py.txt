@@ -1,0 +1,2 @@
+def empty_guilds(db):
+    raise NotImplementedError

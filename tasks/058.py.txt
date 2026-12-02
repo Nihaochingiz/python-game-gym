@@ -1,0 +1,7 @@
+class FactoryQueue:
+    def __init__(self):
+        raise NotImplementedError
+    def enqueue(self, recipe):
+        raise NotImplementedError
+    def next_recipe(self):
+        raise NotImplementedError

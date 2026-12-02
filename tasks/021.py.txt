@@ -1,0 +1,2 @@
+def species_counts(catches):
+    raise NotImplementedError

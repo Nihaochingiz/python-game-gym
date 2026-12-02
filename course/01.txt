@@ -1,0 +1,111 @@
+# Числа, условия и функции
+
+Функция получает аргументы и передаёт результат через `return`. Печатать результат имеет смысл для интерфейса, а вычисления удобнее тестировать по возвращаемому значению. `//` даёт целую часть деления вниз, а `%` — остаток. `if` выбирает ветку. Границы интервалов проверяйте отдельно.
+
+```python
+def free_slots(capacity, used):
+    return max(0, capacity - used)
+```
+
+Для этой функции проверьте свободное место, полное хранилище и превышение вместимости. Такой же набор граничных случаев пригодится в следующих задачах.
+@@
+Dota 2
+Золото за фарм
+def farm_gold(creeps: int, gold_per_creep: int, bonus: int = 0) -> int:
+Верните суммарное золото за добитых крипов и разовый бонус. Все числа целые и неотрицательные.
+Умножьте награду за одного крипа на их число. Бонус прибавляется один раз.
+def farm_gold(creeps, gold_per_creep, bonus=0):↵    return creeps * gold_per_creep + bonus
+farm_gold(7, 42, 100) => 394
+farm_gold(0, 40, 100) => 100
+farm_gold(3, 37) => 111
+@@
+Counter-Strike 2
+Бюджет на раунд
+def buy_plan(balance, rifle, armor):
+Цены и баланс целые и неотрицательные. Если хватает на винтовку и броню, верните 'full'. Если хватает только на винтовку, верните 'rifle'. Иначе верните 'eco'.
+Проверьте самый дорогой вариант первым. Равенство означает, что денег хватает.
+def buy_plan(balance, rifle, armor):↵    if balance >= rifle + armor:↵        return 'full'↵    if balance >= rifle:↵        return 'rifle'↵    return 'eco'
+buy_plan(3700, 2700, 1000) => 'full'
+buy_plan(3699, 2700, 1000) => 'rifle'
+buy_plan(2699, 2700, 1000) => 'eco'
+@@
+Minecraft
+Стопки блоков
+def stacks(blocks):
+Верните кортеж (полные стопки, остаток) для неотрицательного числа блоков. В стопке 64 блока.
+Встроенная функция divmod вычисляет оба значения.
+def stacks(blocks):↵    return divmod(blocks, 64)
+stacks(130) => (2, 2)
+stacks(64) => (1, 0)
+stacks(0) => (0, 0)
+@@
+Portal
+Последняя секунда
+def escapes(remaining, travel, door_open):
+Верните bool. Игрок успевает, если дверь открыта и неотрицательное время пути не превышает неотрицательный остаток времени.
+Объедините два условия через and.
+def escapes(remaining, travel, door_open):↵    return door_open and travel <= remaining
+escapes(4, 4, True) => True
+escapes(9, 2, False) => False
+escapes(4, 5, True) => False
+@@
+Dark Souls
+Лечение флягой
+def heal(hp, maximum, amount):
+Верните здоровье после лечения. Здоровье лежит от нуля до положительного maximum, лечение неотрицательно. Лечение не может превысить maximum. При hp=0 возвращайте 0.
+Сначала обработайте случай погибшего персонажа.
+def heal(hp, maximum, amount):↵    return min(hp + amount, maximum) if hp else 0
+heal(42, 80, 20) => 62
+heal(77, 80, 20) => 80
+heal(0, 80, 20) => 0
+@@
+Stardew Valley
+Дни до урожая
+def harvest_day(planted, growth_days):
+Сезон длится 28 дней. День посадки от 1 до 28, срок роста — положительное целое. День урожая равен сумме таких чисел. Верните None, если урожай созреет после 28-го дня.
+Вычислите день один раз и сравните с последним днём сезона.
+def harvest_day(planted, growth_days):↵    day = planted + growth_days↵    return day if day <= 28 else None
+harvest_day(23, 5) => 28
+harvest_day(24, 5) => None
+harvest_day(1, 4) => 5
+@@
+Rocket League
+Результат матча
+def outcome(home, away):
+На входе два неотрицательных счёта. Верните 'win', 'draw' или 'loss' с позиции home.
+Сначала сравните счёт на равенство или напишите три ветки if/elif/else.
+def outcome(home, away):↵    if home == away:↵        return 'draw'↵    return 'win' if home > away else 'loss'
+outcome(4, 2) => 'win'
+outcome(0, 0) => 'draw'
+outcome(2, 3) => 'loss'
+@@
+Factorio
+Поставка пластин
+def wagons(plates, capacity):
+Для неотрицательного числа пластин и положительной вместимости верните минимальное число вагонов, чтобы перевезти всё. Пустая партия требует ноль вагонов.
+При целых положительных делителях можно округлить вверх без float.
+def wagons(plates, capacity):↵    return (plates + capacity - 1) // capacity
+wagons(201, 100) => 3
+wagons(200, 100) => 2
+wagons(0, 100) => 0
+@@
+Elden Ring
+Шкала веса
+def load_class(weight, limit):
+Верните 'light' при нагрузке ниже 30% лимита, 'medium' от 30% до 70% исключительно, 'heavy' от 70% до 100% исключительно и 'overloaded' от 100%. Вес и лимит целые, вес неотрицателен, лимит положителен.
+Сравнивайте произведения целых чисел, чтобы не зависеть от округления float.
+def load_class(weight, limit):↵    if 100 * weight < 30 * limit:↵        return 'light'↵    if 100 * weight < 70 * limit:↵        return 'medium'↵    return 'heavy' if weight < limit else 'overloaded'
+load_class(29, 100) => 'light'
+load_class(30, 100) => 'medium'
+load_class(70, 100) => 'heavy'
+load_class(90, 90) => 'overloaded'
+@@
+Hades
+Цена улучшения
+def upgrade_cost(level, base, step):
+Верните цену достижения следующего уровня. При текущем уровне 0 цена равна base. Каждый следующий текущий уровень увеличивает цену на step. Все аргументы целые и неотрицательные.
+Рассматривайте цену как линейную функцию от уровня.
+def upgrade_cost(level, base, step):↵    return base + level * step
+upgrade_cost(4, 50, 15) => 110
+upgrade_cost(0, 35, 10) => 35
+upgrade_cost(9, 42, 0) => 42

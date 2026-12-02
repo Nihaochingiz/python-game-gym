@@ -1,0 +1,2 @@
+def timed_lap(clock, samples):
+    raise NotImplementedError

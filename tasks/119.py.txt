@@ -1,0 +1,2 @@
+def raid_bonus(points):
+    raise NotImplementedError

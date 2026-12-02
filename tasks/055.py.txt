@@ -1,0 +1,7 @@
+class Crop:
+    def __init__(self, growth_days):
+        raise NotImplementedError
+    def water(self):
+        raise NotImplementedError
+    def ready(self):
+        raise NotImplementedError

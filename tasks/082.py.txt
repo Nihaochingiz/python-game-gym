@@ -1,0 +1,2 @@
+def leaderboard(db, limit):
+    raise NotImplementedError

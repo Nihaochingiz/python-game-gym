@@ -1,0 +1,2 @@
+def import_catches(db, payload):
+    raise NotImplementedError

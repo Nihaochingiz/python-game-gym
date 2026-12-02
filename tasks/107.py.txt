@@ -1,0 +1,2 @@
+def rolling_harvest(days, size):
+    raise NotImplementedError

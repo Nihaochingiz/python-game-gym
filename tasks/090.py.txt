@@ -1,0 +1,2 @@
+def save_high(db, player, score):
+    raise NotImplementedError

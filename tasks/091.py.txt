@@ -1,0 +1,2 @@
+def load_profile(fetch, player_id):
+    raise NotImplementedError

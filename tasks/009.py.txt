@@ -1,0 +1,2 @@
+def load_class(weight, limit):
+    raise NotImplementedError

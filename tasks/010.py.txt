@@ -1,0 +1,2 @@
+def upgrade_cost(level, base, step):
+    raise NotImplementedError

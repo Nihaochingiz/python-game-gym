@@ -1,0 +1,2 @@
+def log_harvest(log):
+    raise NotImplementedError

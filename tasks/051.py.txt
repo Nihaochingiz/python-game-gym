@@ -1,0 +1,7 @@
+class Orc:
+    def __init__(self, name, hp):
+        raise NotImplementedError
+    def take_damage(self, amount):
+        raise NotImplementedError
+    def is_alive(self):
+        raise NotImplementedError

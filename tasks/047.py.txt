@@ -1,0 +1,2 @@
+def redact_tags(text):
+    raise NotImplementedError

@@ -1,0 +1,2 @@
+def island_sign(name, width):
+    raise NotImplementedError

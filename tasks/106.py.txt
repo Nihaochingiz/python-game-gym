@@ -1,0 +1,2 @@
+def valid_laps(samples, cutoff):
+    raise NotImplementedError

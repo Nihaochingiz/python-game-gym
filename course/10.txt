@@ -1,0 +1,115 @@
+# HTTP, async и интеграционные задачи
+
+Отделяйте расчёт от ввода-вывода. Переданная извне функция `fetch` позволяет тестировать HTTP-клиент без сети. Обрабатывайте HTTP-статус отдельно от тела ответа. Корутину, объявленную через `async def`, запускают через `await` или `asyncio.run`. `asyncio.gather` сохраняет порядок результатов по порядку аргументов.
+
+```python
+import asyncio
+
+async def collect(names, load_one):
+    return await asyncio.gather(*(load_one(name) for name in names))
+```
+
+Финальные задачи соединяют несколько операций в единый интерфейс. Начните с примера из условия, затем добавьте свой тест для сбоя, пустого входа или повторной обработки.
+@@
+Dota 2
+Клиент профилей
+def load_profile(fetch, player_id):
+fetch принимает путь '/players/{id}' и возвращает (HTTP-статус, JSON-строка). Для 200 верните поле name из JSON-объекта. Для 404 верните None, не разбирая тело. Для остальных статусов вызовите RuntimeError. player_id — положительное целое.
+Проверяйте статус до json.loads. Переданная функция заменяет сетевой запрос в тестах.
+import json↵↵def load_profile(fetch, player_id):↵    status, body = fetch(f'/players/{player_id}')↵    if status == 404:↵        return None↵    if status != 200:↵        raise RuntimeError(f'HTTP {status}')↵    return json.loads(body)['name']
+load_profile({'/players/7': (200, '{"name":"Луна"}')}.__getitem__, 7) => 'Луна'
+load_profile(lambda path: (404, 'not json'), 7) => None
+load_profile(lambda path: (503, ''), 7) => raises RuntimeError
+@@
+Guild Wars 2
+Страницы торговой площадки
+def all_listings(fetch):
+fetch принимает номер страницы, начиная с 1, и возвращает (список объявлений, bool есть_ещё). Верните плоский список всех объявлений по порядку. Пустая страница может быть промежуточной. Вход гарантирует конечное число страниц.
+Решение должно смотреть на флаг, а длина страницы сама по себе ничего не говорит о конце.
+def all_listings(fetch):↵    result = []↵    page = 1↵    while True:↵        items, more = fetch(page)↵        result.extend(items)↵        if not more:↵            return result↵        page += 1
+all_listings({1: (['a'], True), 2: ([], True), 3: (['b'], False)}.__getitem__) => ['a', 'b']
+all_listings({1: ([], False)}.__getitem__) => []
+all_listings({1: ([1, 1], True), 2: ([2], False)}.__getitem__) => [1, 1, 2]
+@@
+Splatoon
+Повтор запроса результатов
+def retry_results(fetch, attempts):
+Вызовите fetch без аргументов не более attempts раз. При TimeoutError повторяйте, остальные исключения сразу пропускайте наружу. При успехе верните результат, даже если он None. После исчерпания попыток пробросьте последнее TimeoutError. attempts — положительное целое.
+Перехватывайте только TimeoutError и на последней итерации используйте raise.
+def retry_results(fetch, attempts):↵    for index in range(attempts):↵        try:↵            return fetch()↵        except TimeoutError:↵            if index == attempts - 1:↵                raise
+retry_results(lambda: None, 2) => None
+retry_results(lambda: (_ for _ in ()).throw(TimeoutError('slow')), 2) => raises TimeoutError
+retry_results(lambda: (_ for _ in ()).throw(KeyError('x')), 3) => raises KeyError
+(lambda calls: (retry_results(lambda: (_ for _ in ()).throw(TimeoutError()) if next(calls) == 1 else 'ok', 2), next(calls)))(iter([1, 2, 3])) => ('ok', 3)
+@@
+Final Fantasy XIV
+Параллельное чтение персонажей
+async def load_roster(fetch, ids):
+fetch(id) — асинхронная функция. Запустите загрузки конкурентно, верните список результатов в порядке ids, включая повторы. Пустой вход даёт []. При ошибке передайте исключение наружу.
+Подготовьте корутины и передайте их в asyncio.gather.
+import asyncio↵↵async def load_roster(fetch, ids):↵    return await asyncio.gather(*(fetch(player) for player in ids))
+run_roster(load_roster, [9, 2, 9]) => ['p9', 'p2', 'p9']
+run_roster(load_roster, []) => []
+run_roster(load_roster, [4, -1]) => raises ValueError
+run_roster(load_roster, [1, 2], rendezvous=True) => ['p1', 'p2']
+@@
+F1
+Денежный бюджет команды
+def season_cost(prices):
+На входе итерируемые строки десятичных цен, возможны скидки отрицательным числом. Верните Decimal суммы, округлённой один раз до двух десятичных знаков по правилу ROUND_HALF_UP. Пустой бюджет даёт Decimal('0.00').
+Создавайте Decimal прямо из строки и используйте quantize после суммирования.
+from decimal import Decimal, ROUND_HALF_UP↵↵def season_cost(prices):↵    total = sum(map(Decimal, prices), Decimal(0))↵    return total.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+str(season_cost(['0.105', '0.105'])) => '0.21'
+str(season_cost(iter(['-0.005']))) => '-0.01'
+(type(season_cost([])).__name__, str(season_cost([]))) => ('Decimal', '0.00')
+@@
+Minecraft
+Командная строка для блоков
+def main(argv):
+Напишите точку входа CLI. argv — список строк. Единственная команда принимает блоки в виде ['stacks', N], где N — неотрицательное целое в формате int. Напечатайте 'full=Q left=R' с переводом строки и верните 0. Для другой команды, числа или аргументов напечатайте в stderr 'usage: stacks BLOCKS' с переводом строки и верните 2.
+Проверьте длину argv до распаковки. Для stderr используйте print(..., file=sys.stderr).
+import sys↵↵def main(argv):↵    try:↵        if len(argv) != 2 or argv[0] != 'stacks':↵            raise ValueError↵        blocks = int(argv[1])↵        if blocks < 0:↵            raise ValueError↵    except ValueError:↵        print('usage: stacks BLOCKS', file=sys.stderr)↵        return 2↵    full, left = divmod(blocks, 64)↵    print(f'full={full} left={left}')↵    return 0
+capture(main, ['stacks', '65']) => (0, 'full=1 left=1\n', '')
+capture(main, ['stacks', '-1']) => (2, '', 'usage: stacks BLOCKS\n')
+capture(main, ['bad']) => (2, '', 'usage: stacks BLOCKS\n')
+capture(main, ['stacks', 'oops']) => (2, '', 'usage: stacks BLOCKS\n')
+@@
+Counter-Strike 2
+Отчёт по раундам
+def match_report(rows):
+Вход — однопроходный или обычный поток словарей с полями player, team, kills. team равен 'CT' или 'T', kills — целое неотрицательное. Игрок может менять команду. Верните {'teams': {'CT': суммарно, 'T': суммарно}, 'top': имя_игрока}. top определяется по сумме по всем раундам и командам, равенства разрешайте по имени. При пустом потоке top равен None.
+В одном проходе суммируйте по игрокам и командам независимо.
+def match_report(rows):↵    teams = {'CT': 0, 'T': 0}↵    players = {}↵    for row in rows:↵        name, team, kills = row['player'], row['team'], row['kills']↵        teams[team] += kills↵        players[name] = players.get(name, 0) + kills↵    top = min(players, key=lambda name: (-players[name], name), default=None)↵    return {'teams': teams, 'top': top}
+match_report(iter([{'player':'A','team':'CT','kills':1},{'player':'A','team':'T','kills':3},{'player':'B','team':'CT','kills':3}])) => {'teams': {'CT': 4, 'T': 3}, 'top': 'A'}
+match_report([]) => {'teams': {'CT': 0, 'T': 0}, 'top': None}
+match_report([{'player':'Z','team':'T','kills':0},{'player':'A','team':'CT','kills':0}]) => {'teams': {'CT': 0, 'T': 0}, 'top': 'A'}
+@@
+Factorio
+Порядок сборки
+def craft_order(recipes, target):
+recipes хранит последовательности зависимостей по именам. Для неизвестного имени зависимостей нет. Верните зависимости в порядке глубинного обхода слева направо, записывая предмет после его зависимостей. Включите target, никаких повторов. При цикле, достижимом из target, вызовите ValueError.
+Отдельно храните вершины на стеке обхода и полностью обработанные вершины.
+def craft_order(recipes, target):↵    visiting, done, result = set(), set(), []↵↵    def visit(name):↵        if name in visiting:↵            raise ValueError('cyclic recipe')↵        if name in done:↵            return↵        visiting.add(name)↵        for dependency in recipes.get(name, ()):↵            visit(dependency)↵        visiting.remove(name)↵        done.add(name)↵        result.append(name)↵↵    visit(target)↵    return result
+craft_order({'engine':['gear','pipe'], 'gear':['iron'], 'pipe':['iron']}, 'engine') => ['iron', 'gear', 'pipe', 'engine']
+craft_order({'a':['b'], 'b':['a']}, 'a') => raises ValueError
+craft_order({'loop':['loop']}, 'independent') => ['independent']
+@@
+Pokémon
+Импорт журнала поимок
+def import_catches(db, payload):
+В SQLite есть catches(event_id TEXT PRIMARY KEY, species TEXT NOT NULL). payload — JSON-строка со списком объектов с непустыми строками event_id и species. Некорректная запись вызывает ValueError, вся пачка откатывается. Повторный event_id пропускайте, даже если вид отличается. Верните число добавленных записей и зафиксируйте их одной транзакцией. На входе соединение без открытой транзакции.
+Сначала проверьте структуру JSON. Используйте with db и INSERT с обработкой конфликта только по event_id.
+import json↵↵def import_catches(db, payload):↵    events = json.loads(payload)↵    if not isinstance(events, list):↵        raise ValueError('expected array')↵    count = 0↵    with db:↵        for event in events:↵            if not isinstance(event, dict) or any(not isinstance(event.get(key), str) or not event[key] for key in ('event_id', 'species')):↵                raise ValueError('invalid event')↵            count += db.execute('INSERT INTO catches VALUES (?, ?) ON CONFLICT(event_id) DO NOTHING', (event['event_id'], event['species'])).rowcount↵    return count
+database('CREATE TABLE catches(event_id TEXT PRIMARY KEY, species TEXT NOT NULL);', lambda db: import_catches(db, '[{"event_id":"x","species":"Abra"},{"event_id":"x","species":"Eevee"}]')) => 1
+database('CREATE TABLE catches(event_id TEXT PRIMARY KEY, species TEXT NOT NULL);', lambda db: (import_catches(db, '[]'), db.execute('SELECT * FROM catches').fetchall())) => (0, [])
+database('CREATE TABLE catches(event_id TEXT PRIMARY KEY, species TEXT NOT NULL);', lambda db: after_error(lambda: import_catches(db, '[{"event_id":"x","species":"Abra"},{}]'), lambda: db.execute('SELECT * FROM catches').fetchall())) => []
+@@
+Trackmania
+Финал турнира
+def tournament_report(text, minimum_laps=1):
+Прочитайте CSV player,track,time_ms. Времена — положительные целые, имена и трассы — непустые строки. Допускаются поля в CSV-кавычках. Для каждой трассы учитывайте игроков с минимум minimum_laps записями на этой трассе. Побеждает игрок с лучшим одиночным кругом, при равенстве — с меньшим именем. Верните словарь трасса → (имя победителя, время). Трассу без подходящих игроков пропустите. minimum_laps положительное целое.
+Разбейте задачу на чтение CSV, накопление числа и лучшего круга по паре, затем выбор победителя трассы.
+import csv↵from io import StringIO↵↵def tournament_report(text, minimum_laps=1):↵    stats = {}↵    for row in csv.DictReader(StringIO(text)):↵        key = row['track'], row['player']↵        time = int(row['time_ms'])↵        count, best = stats.get(key, (0, time))↵        stats[key] = count + 1, min(best, time)↵    winners = {}↵    for (track, player), (count, time) in stats.items():↵        if count >= minimum_laps:↵            candidate = time, player↵            winners[track] = min(winners.get(track, candidate), candidate)↵    return {track: (player, time) for track, (time, player) in winners.items()}
+tournament_report('player,track,time_ms\nA,X,44\nA,X,50\nB,X,40\nB,Y,20\n', 2) => {'X': ('A', 44)}
+tournament_report('player,track,time_ms\nZ,X,20\nA,X,20\n"Lin, Jr.",Y,25\n') => {'X': ('A', 20), 'Y': ('Lin, Jr.', 25)}
+tournament_report('player,track,time_ms\n') => {}

@@ -1,0 +1,7 @@
+class Backpack:
+    def __init__(self, capacity):
+        raise NotImplementedError
+    def add(self, item):
+        raise NotImplementedError
+    def items(self):
+        raise NotImplementedError

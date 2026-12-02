@@ -1,0 +1,2 @@
+def day_visitors(db):
+    raise NotImplementedError

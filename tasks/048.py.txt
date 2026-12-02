@@ -1,0 +1,2 @@
+def best_from_file(path):
+    raise NotImplementedError

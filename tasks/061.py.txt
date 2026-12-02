@@ -1,0 +1,2 @@
+def room_ids(start):
+    raise NotImplementedError

@@ -1,0 +1,44 @@
+services:
+  study:
+    build: .
+    network_mode: none
+    init: true
+    environment:
+      PYTHONUTF8: '1'
+      GYM_DB: /data/progress.sqlite3
+    volumes:
+      - progress:/data
+      - ./solutions:/app/solutions
+    entrypoint: ["python", "/app/study.py"]
+  web:
+    build: .
+    init: true
+    environment:
+      PYTHONUTF8: '1'
+      GYM_DB: /data/progress.sqlite3
+    ports:
+      - "127.0.0.1:8076:8076"
+    volumes:
+      - progress:/data
+      - exchange:/exchange:ro
+    depends_on:
+      - runner
+    command: ["python", "/app/web.py"]
+  runner:
+    build: .
+    init: true
+    user: "65534:65534"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    mem_limit: 192m
+    pids_limit: 32
+    cpus: 1
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    volumes:
+      - exchange:/exchange
+    command: ["python", "/app/runner.py"]
+volumes:
+  progress:
+  exchange:

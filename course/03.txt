@@ -1,0 +1,109 @@
+# Коллекции и сортировка
+
+`list` хранит порядок, `dict` связывает ключ со значением, `set` подходит для проверки принадлежности и операций над множествами. Кортежи можно использовать как составные ключи. `sorted(data, key=...)` создаёт новый список. Ключ-кортеж задаёт приоритеты по очереди.
+
+```python
+ranking = sorted({"Ada": 7, "Lin": 7}.items(), key=lambda row: (-row[1], row[0]))
+```
+
+Для рейтинга с равенством очков проверьте вторичный критерий. Для преобразования коллекций проверяйте пустой вход и повторяющиеся элементы.
+@@
+Pokémon
+Улов по видам
+def species_counts(catches):
+Верните словарь из названий видов в число поимок. Названия регистрозависимы.
+Начинайте счёт ключа с нуля через dict.get или используйте Counter и преобразуйте его в dict.
+def species_counts(catches):↵    counts = {}↵    for name in catches:↵        counts[name] = counts.get(name, 0) + 1↵    return counts
+species_counts(['Eevee', 'Abra', 'Eevee']) => {'Eevee': 2, 'Abra': 1}
+species_counts([]) => {}
+species_counts(['Abra', 'abra']) => {'Abra': 1, 'abra': 1}
+@@
+Overwatch 2
+Общие герои
+def shared_heroes(left, right):
+Верните отсортированный по возрастанию список уникальных имён, встречающихся в обоих списках. Сравнение регистрозависимо.
+Пересеките множества и отсортируйте результат.
+def shared_heroes(left, right):↵    return sorted(set(left) & set(right))
+shared_heroes(['Mercy', 'Ana', 'Ana'], ['Mercy', 'Ana', 'Dva']) => ['Ana', 'Mercy']
+shared_heroes([], ['Ana']) => []
+shared_heroes(['Ana'], ['ana']) => []
+@@
+World of Warcraft
+Инвентарь рейда
+def merge_loot(bags):
+Каждая сумка — словарь предметов с положительным целым количеством. Верните новый словарь суммарного количества предметов по всем сумкам.
+Вложенный обход через bag.items() позволяет сложить количество для каждого ключа.
+def merge_loot(bags):↵    total = {}↵    for bag in bags:↵        for name, count in bag.items():↵            total[name] = total.get(name, 0) + count↵    return total
+merge_loot([{'ore': 2}, {'ore': 4, 'gem': 1}]) => {'ore': 6, 'gem': 1}
+merge_loot([]) => {}
+merge_loot([{}, {'coin': 5}, {'coin': 1}]) => {'coin': 6}
+@@
+Valorant
+Таблица игроков
+def rank_players(scores):
+На входе словарь имя → целые очки. Верните список имён по убыванию очков, при равенстве — по возрастанию имени в стандартном порядке Python.
+Отрицательные очки в ключе сортировки меняют направление сравнения.
+def rank_players(scores):↵    return sorted(scores, key=lambda name: (-scores[name], name))
+rank_players({'Cy': 10, 'A': 10, 'B': 11}) => ['B', 'A', 'Cy']
+rank_players({'A': 0, 'B': 2}) => ['B', 'A']
+rank_players({}) => []
+@@
+Skyrim
+Уникальные ингредиенты
+def unique_ingredients(names):
+Верните список ингредиентов без повторов в порядке первого появления. Сравнение имён регистрозависимо.
+Пара список + множество хранит порядок и быстро проверяет, встречалось ли имя.
+def unique_ingredients(names):↵    return list(dict.fromkeys(names))
+unique_ingredients(['salt', 'moss', 'salt', 'ice']) => ['salt', 'moss', 'ice']
+unique_ingredients(['A', 'a', 'A']) => ['A', 'a']
+unique_ingredients([]) => []
+@@
+Civilization VI
+Города по цивилизациям
+def group_cities(records):
+Из списка кортежей (цивилизация, город) соберите словарь цивилизация → список городов. Для каждой цивилизации сохраните исходный порядок и повторы.
+Метод setdefault помогает получить список для ключа.
+def group_cities(records):↵    groups = {}↵    for faction, city in records:↵        groups.setdefault(faction, []).append(city)↵    return groups
+group_cities([('A', 'X'), ('B', 'Z'), ('A', 'Y')]) => {'A': ['X', 'Y'], 'B': ['Z']}
+group_cities([('A', 'X'), ('A', 'X')]) => {'A': ['X', 'X']}
+group_cities([]) => {}
+@@
+Fallout
+Рецепты из рюкзака
+def craftable(recipes, stock):
+recipes — словарь имя → словарь материалов и положительных количеств. stock — словарь имеющихся количеств. Верните список имён доступных рецептов по алфавиту. Каждый рецепт проверяется отдельно, запасы не расходуются. Пустой рецепт доступен.
+Отсутствующее количество равно нулю. Проверьте все материалы через all.
+def craftable(recipes, stock):↵    return sorted(name for name, needs in recipes.items()↵                  if all(stock.get(item, 0) >= qty for item, qty in needs.items()))
+craftable({'kit': {'cloth': 2}, 'bag': {'cloth': 2}, 'lamp': {'wire': 1}}, {'cloth': 2}) => ['bag', 'kit']
+craftable({'gift': {}}, {}) => ['gift']
+craftable({'kit': {'cloth': 2}}, {'cloth': 1}) => []
+@@
+Diablo IV
+Редкости добычи
+def rarity_index(drops):
+По записям (предмет, редкость) постройте словарь редкость → множество имён. Один предмет может встречаться в нескольких группах.
+Накапливайте значения через set.add.
+def rarity_index(drops):↵    groups = {}↵    for name, rarity in drops:↵        groups.setdefault(rarity, set()).add(name)↵    return groups
+rarity_index([('sword', 'rare'), ('ring', 'rare'), ('ring', 'mythic')]) => {'rare': {'sword', 'ring'}, 'mythic': {'ring'}}
+rarity_index([('a', 'r'), ('a', 'r')]) => {'r': {'a'}}
+rarity_index([]) => {}
+@@
+Teamfight Tactics
+Повышение звёзд
+def upgraded(copies):
+Верните новый словарь имя → число двухзвёздочных юнитов, полученных из копий. На одного нужны три копии. Ключи с нулевым результатом пропустите. Количества целые и неотрицательные.
+Словарное включение поддерживает условие после for.
+def upgraded(copies):↵    return {name: count // 3 for name, count in copies.items() if count >= 3}
+upgraded({'a': 7, 'b': 2, 'c': 3}) => {'a': 2, 'c': 1}
+upgraded({'a': 0}) => {}
+upgraded({'a': 12}) => {'a': 4}
+@@
+The Sims
+Общие свободные часы
+def common_hours(schedules):
+Каждый элемент входного списка — коллекция свободных целых часов от 0 до 23. Верните отсортированный список часов, свободных у всех. Если расписаний нет, верните [].
+Начните с множества часов первого персонажа и пересекайте с остальными.
+def common_hours(schedules):↵    if not schedules:↵        return []↵    return sorted(set(schedules[0]).intersection(*schedules[1:]))
+common_hours([[7, 8, 9], [9, 8], [8, 10]]) => [8]
+common_hours([[3, 1, 3]]) => [1, 3]
+common_hours([]) => []

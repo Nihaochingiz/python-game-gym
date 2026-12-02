@@ -1,0 +1,2 @@
+def spend(balance, price):
+    raise NotImplementedError

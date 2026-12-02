@@ -1,0 +1,2 @@
+def cache_drop(func):
+    raise NotImplementedError

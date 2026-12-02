@@ -1,0 +1,2 @@
+def heal(hp, maximum, amount):
+    raise NotImplementedError

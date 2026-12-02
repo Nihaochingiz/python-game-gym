@@ -1,0 +1,2 @@
+def goals_for(db, player):
+    raise NotImplementedError

@@ -1,0 +1,2 @@
+def jumps(fuel, cost):
+    raise NotImplementedError

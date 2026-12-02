@@ -1,0 +1,2 @@
+def merge_events(left, right):
+    raise NotImplementedError

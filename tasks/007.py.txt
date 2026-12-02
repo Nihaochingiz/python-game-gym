@@ -1,0 +1,2 @@
+def outcome(home, away):
+    raise NotImplementedError

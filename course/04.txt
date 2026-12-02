@@ -1,0 +1,119 @@
+# Ошибки, валидация и тесты
+
+`ValueError` подходит для значения правильного типа, которое нарушает договор функции. Перехватывайте конкретное исключение в том месте, где можете восстановиться. Тест должен назвать наблюдаемый результат и отделить нормальный случай от граничного и ошибочного.
+
+```python
+def parse_level(text):
+    level = int(text)
+    if level < 1:
+        raise ValueError("уровень должен быть положительным")
+    return level
+```
+
+Для исключений в unittest используйте `with self.assertRaises(ValueError):`. Для вычислений с float, где контракт допускает погрешность, пригодится `assertAlmostEqual`.
+@@
+Minecraft
+Координата из чата
+def parse_x(text):
+Преобразуйте строку через int и верните число, если оно лежит в диапазоне от -30000 до 30000 включительно. При неверном формате или выходе за диапазон вызовите ValueError.
+int уже поднимает ValueError для неподходящей строки.
+def parse_x(text):↵    value = int(text)↵    if not -30000 <= value <= 30000:↵        raise ValueError('coordinate out of range')↵    return value
+parse_x(' -30 ') => -30
+parse_x('30001') => raises ValueError
+parse_x('1.5') => raises ValueError
+parse_x('-30000') => -30000
+@@
+Dota 2
+Безопасный KDA
+def kda(kills, deaths, assists):
+Счётчики целые. Для отрицательного счётчика вызовите ValueError. Иначе поделите сумму убийств и ассистов на число смертей, считая ноль за единицу. Возвращайте float.
+Проверьте счётчики до деления, затем ограничьте знаменатель снизу.
+def kda(kills, deaths, assists):↵    if min(kills, deaths, assists) < 0:↵        raise ValueError('negative counter')↵    return (kills + assists) / max(1, deaths)
+kda(6, 4, 3) => 2.25
+kda(1, 0, 3) => 4.0
+kda(1, -1, 3) => raises ValueError
+@@
+Valorant
+Разбор счёта
+def parse_score(text):
+Строка содержит ровно два целых числа, разделённых ':'. Правила записи чисел те же, что у int. Верните кортеж со счётом, при неверном формате или отрицательном числе вызовите ValueError.
+Распаковка пары сама ловит лишние и отсутствующие части.
+def parse_score(text):↵    left, right = map(int, text.split(':'))↵    if min(left, right) < 0:↵        raise ValueError('negative score')↵    return left, right
+parse_score('13: 5') => (13, 5)
+parse_score('7:2:1') => raises ValueError
+parse_score('-2:3') => raises ValueError
+parse_score('x:3') => raises ValueError
+@@
+Diablo IV
+Обмен монет
+def spend(balance, price):
+Аргументы целые. При отрицательном балансе или цене, либо при нехватке монет вызовите ValueError. Иначе верните остаток.
+Три ошибки можно выразить цепочкой 0 <= price <= balance.
+def spend(balance, price):↵    if not 0 <= price <= balance:↵        raise ValueError('invalid purchase')↵    return balance - price
+spend(10, 10) => 0
+spend(10, 11) => raises ValueError
+spend(10, -1) => raises ValueError
+spend(-1, 0) => raises ValueError
+@@
+League of Legends
+Роль из лобби
+def normalize_role(text):
+Удалите пробелы по краям и приведите к нижнему регистру. Допустимые роли top, jungle, mid, adc, support. Верните нормализованную роль или вызовите ValueError.
+Проверяйте членство в множестве после нормализации.
+def normalize_role(text):↵    role = text.strip().lower()↵    if role not in {'top', 'jungle', 'mid', 'adc', 'support'}:↵        raise ValueError('unknown role')↵    return role
+normalize_role('  MiD ') => 'mid'
+normalize_role('coach') => raises ValueError
+normalize_role('ADC') => 'adc'
+@@
+Fortnite
+Отбраковка измерений
+def valid_pings(values):
+На входе строки. Пробуйте преобразовать каждую в int. Пропускайте неверный формат и отрицательные значения. Верните подходящие числа в исходном порядке.
+Оборачивайте в try только операцию преобразования.
+def valid_pings(values):↵    pings = []↵    for text in values:↵        try:↵            value = int(text)↵        except ValueError:↵            continue↵        if value >= 0:↵            pings.append(value)↵    return pings
+valid_pings([' 12', 'x', '-2', '0']) => [12, 0]
+valid_pings(['3.5', 'none']) => []
+valid_pings(['7', '7']) => [7, 7]
+@@
+Into the Breach
+Адрес клетки
+def cell_index(cell, size):
+Принимайте строку из двух целых чисел row,col через запятую, каждое парсится через int. Верните индекс row*size+col. Для координаты вне квадрата с индексами от 0 до size-1, неверного формата или неположительного size вызовите ValueError.
+Сначала распакуйте два числа, потом проверьте каждую координату отдельно.
+def cell_index(cell, size):↵    row, col = map(int, cell.split(','))↵    if not (0 <= row < size and 0 <= col < size):↵        raise ValueError('outside board')↵    return row * size + col
+cell_index('2, 1', 4) => 9
+cell_index('0,4', 4) => raises ValueError
+cell_index('0,0', 0) => raises ValueError
+cell_index('2', 4) => raises ValueError
+@@
+Super Mario
+Исправление расчёта жизней
+def extra_lives(coins, threshold=100):
+Реализуйте правильную версию вместо ошибочной формулы round(coins / threshold). Верните целое число полных порогов. coins целое неотрицательное, threshold целое положительное. При нарушении вызовите ValueError.
+Сравните результаты round и целочисленного деления для 99 монет.
+def extra_lives(coins, threshold=100):↵    if coins < 0 or threshold <= 0:↵        raise ValueError('invalid amount or threshold')↵    return coins // threshold
+extra_lives(99) => 0
+extra_lives(100) => 1
+extra_lives(15, 7) => 2
+extra_lives(5, 0) => raises ValueError
+@@
+Hollow Knight
+Контракт проверки ключа
+def door_state(keys, required):
+keys — коллекция строк. Если required пустая строка, вызовите ValueError. Иначе верните 'open' при точном совпадении ключа или 'locked'. Пробелы считаются частью имени.
+Проверяйте пустой required независимо от содержимого коллекции.
+def door_state(keys, required):↵    if not required:↵        raise ValueError('empty key')↵    return 'open' if required in keys else 'locked'
+door_state({'simple'}, 'simple') => 'open'
+door_state({'simple'}, 'Simple') => 'locked'
+door_state({''}, '') => raises ValueError
+@@
+Rocket League
+Тест чужой функции
+def check_overtime(classifier):
+Напишите мини-проверку переданной функции classifier(home, away). Она должна принять все четыре контрольных случая: (0,0) и (2,2) дают ровно True, (2,1) и (1,2) дают ровно False. Проверяйте в указанном порядке, останавливайтесь при первой ошибке. Верните bool.
+Проверка через is отличает bool от чисел 0 и 1.
+def check_overtime(classifier):↵    cases = [(0, 0, True), (2, 2, True), (2, 1, False), (1, 2, False)]↵    return all(classifier(home, away) is expected for home, away, expected in cases)
+check_overtime(lambda a, b: a == b) => True
+check_overtime(lambda a, b: 1 if a == b else 0) => False
+check_overtime(lambda a, b: a >= b) => False
+check_overtime(lambda a, b: { (0, 0): False }[(a, b)]) => False

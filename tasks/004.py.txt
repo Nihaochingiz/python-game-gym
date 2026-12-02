@@ -1,0 +1,2 @@
+def escapes(remaining, travel, door_open):
+    raise NotImplementedError

@@ -1,0 +1,2 @@
+def stack_modifiers(*decorators):
+    raise NotImplementedError

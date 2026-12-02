@@ -1,0 +1,116 @@
+# Декораторы
+
+`@decorator` над функцией равносильно `func = decorator(func)`. Декоратор получает функцию и возвращает обёртку. Используйте `*args, **kwargs`, чтобы передать исходные аргументы, и `functools.wraps`, чтобы сохранить имя, документацию и связь через `__wrapped__`.
+
+```python
+from functools import wraps
+
+def double_points(func):
+    @wraps(func)
+    def wrapped(*args, **kwargs):
+        return func(*args, **kwargs) * 2
+    return wrapped
+```
+
+Фабрика декоратора сначала принимает настройки, затем функцию, потом аргументы вызова. Состояние отдельной обёртки можно хранить в замыкании. Для обновления переменной из внешней области используйте `nonlocal`. При стеке из двух декораторов верхняя обёртка вызывается первой, но применяется к функции последней. Для async-функции используйте async-обёртку и `await`.
+@@
+Rocket League
+Результат с меткой режима
+def tag_mode(func):
+Обёртка должна вызвать func ровно один раз с теми же аргументами и вернуть пару ('ranked', результат). Сохраните имя и документацию, добавьте __wrapped__ через functools.wraps.
+Вложенная функция получает *args и **kwargs.
+from functools import wraps↵↵def tag_mode(func):↵    @wraps(func)↵    def wrapped(*args, **kwargs):↵        return 'ranked', func(*args, **kwargs)↵    return wrapped
+tag_mode(lambda a, b=1: a + b)(5, b=4) => ('ranked', 9)
+(tag_mode(abs).__name__, tag_mode(abs).__doc__ == abs.__doc__, tag_mode(abs).__wrapped__ is abs) => ('abs', True, True)
+(lambda log: (tag_mode(log.append)('goal'), log))([]) => (('ranked', None), ['goal'])
+@@
+Hades
+Минимальный уровень награды
+def requires_level(minimum):
+Верните декоратор для функций, у которых первый аргумент level. Если level меньше minimum, вызовите PermissionError, не вызывая функцию. Иначе передайте уровень и остальные аргументы. Поддержите именованный level и сохраните метаданные.
+Настройку minimum захватите в фабрике, а level явно укажите в обёртке.
+from functools import wraps↵↵def requires_level(minimum):↵    def decorate(func):↵        @wraps(func)↵        def wrapped(level, *args, **kwargs):↵            if level < minimum:↵                raise PermissionError('level too low')↵            return func(level, *args, **kwargs)↵        return wrapped↵    return decorate
+requires_level(3)(lambda level, coins=0: level + coins)(level=3, coins=7) => 10
+requires_level(9)(lambda level: 1 / 0)(8) => raises PermissionError
+requires_level(1)(abs).__name__ => 'abs'
+@@
+Valorant
+Счётчик вызовов тренировки
+def count_drills(func):
+Верните обёртку с целочисленным атрибутом calls, начинающимся с нуля. Считайте все вызовы, включая завершившиеся исключением. Пробрасывайте исключения, сохраняйте метаданные и отдельный счётчик для каждой обёртки.
+Увеличьте wrapped.calls перед вызовом оригинальной функции.
+from functools import wraps↵↵def count_drills(func):↵    @wraps(func)↵    def wrapped(*args, **kwargs):↵        wrapped.calls += 1↵        return func(*args, **kwargs)↵    wrapped.calls = 0↵    return wrapped
+(lambda drill: (drill.calls, drill(-4), drill(-3), drill.calls))(count_drills(abs)) => (0, 4, 3, 2)
+(lambda drill: (drill(-1), count_drills(abs).calls, drill.__name__))(count_drills(abs)) => (1, 0, 'abs')
+(lambda drill: after_error(lambda: drill('miss'), lambda: drill.calls))(count_drills(int)) => 1
+@@
+Slay the Spire
+Ограничение повторных розыгрышей
+def limited_plays(limit):
+Фабрика декоратора. При неотрицательном limit разрешите первые limit вызовов каждой обёртки. Следующие поднимают RuntimeError. Вызов, при котором исходная функция выбросила исключение, расходует один розыгрыш. Сохраните метаданные.
+Количество оставшихся вызовов храните отдельно внутри decorate. Изменяйте его через nonlocal.
+from functools import wraps↵↵def limited_plays(limit):↵    def decorate(func):↵        remaining = limit↵↵        @wraps(func)↵        def wrapped(*args, **kwargs):↵            nonlocal remaining↵            if remaining == 0:↵                raise RuntimeError('no plays left')↵            remaining -= 1↵            return func(*args, **kwargs)↵        return wrapped↵    return decorate
+(lambda turn: (turn(-3), turn(-2)))(limited_plays(2)(abs)) => (3, 2)
+limited_plays(0)(abs)(-1) => raises RuntimeError
+(lambda turn: (turn(-3), turn(-2)))(limited_plays(1)(abs)) => raises RuntimeError
+(lambda decorate: (decorate(abs)(-3), decorate(abs)(-4), decorate(abs).__name__))(limited_plays(1)) => (3, 4, 'abs')
+@@
+Animal Crossing
+Нормализация имени посетителя
+def normalize_visitor(func):
+Декорируйте функцию с первым аргументом name. Передавайте имя после удаления крайних пробелов и приведения через casefold. Остальные аргументы и результат оставляйте как есть. Поддержите name как именованный аргумент и сохраните метаданные.
+casefold подходит для независимого от регистра сравнения Unicode-строк.
+from functools import wraps↵↵def normalize_visitor(func):↵    @wraps(func)↵    def wrapped(name, *args, **kwargs):↵        return func(name.strip().casefold(), *args, **kwargs)↵    return wrapped
+normalize_visitor(lambda name, town: (name, town))('  Straße  ', town='ISLE') => ('strasse', 'ISLE')
+normalize_visitor(lambda name: name)(name='  ЛУНА ') => 'луна'
+normalize_visitor(lambda name: len(name))(' ') => 0
+@@
+Stardew Valley
+Журнал входа и выхода
+def log_harvest(log):
+Фабрика декоратора для списка log. Перед каждым вызовом добавьте пару ('start', имя функции), при любом завершении — ('end', имя функции). Передавайте результат и исключения без изменений. Сохраните метаданные.
+Старт записывайте перед try, завершение — в finally.
+from functools import wraps↵↵def log_harvest(log):↵    def decorate(func):↵        @wraps(func)↵        def wrapped(*args, **kwargs):↵            log.append(('start', func.__name__))↵            try:↵                return func(*args, **kwargs)↵            finally:↵                log.append(('end', func.__name__))↵        return wrapped↵    return decorate
+(lambda log: (log_harvest(log)(abs)(-4), log))([]) => (4, [('start', 'abs'), ('end', 'abs')])
+(lambda log: after_error(lambda: log_harvest(log)(int)('bad'), lambda: log))([]) => [('start', 'int'), ('end', 'int')]
+(lambda log: (log_harvest(log)(abs).__name__, log))([]) => ('abs', [])
+@@
+Factorio
+Порядок обёрток конвейера
+def stack_modifiers(*decorators):
+Верните декоратор, эквивалентный стеку из decorators, заданных сверху вниз. stack_modifiers(a, b)(func) эквивалентен a(b(func)). Пустой набор возвращает исходную функцию.
+Применяйте декораторы в обратном порядке.
+def stack_modifiers(*decorators):↵    def decorate(func):↵        for decorator in reversed(decorators):↵            func = decorator(func)↵        return func↵    return decorate
+stack_modifiers(lambda f: lambda: 'a' + f(), lambda f: lambda: 'b' + f())(lambda: 'x')() => 'abx'
+stack_modifiers()(abs) is abs => True
+stack_modifiers(lambda f: lambda value: f(value) * 2, lambda f: lambda value: f(value) + 3)(abs)(-2) => 10
+@@
+Diablo IV
+Общий кэш поиска предметов
+def cache_drop(func):
+Оборачиваемая функция принимает хешируемые позиционные и именованные аргументы. Запоминайте результат успешных вызовов с одинаковыми args и kwargs. Порядок именованных аргументов не влияет. Кэш у каждой обёртки свой. Сохраняйте метаданные.
+Ключ можно составить из args и frozenset(kwargs.items()). Записывайте результат только после успешного вызова.
+from functools import wraps↵↵def cache_drop(func):↵    cache = {}↵↵    @wraps(func)↵    def wrapped(*args, **kwargs):↵        key = args, frozenset(kwargs.items())↵        if key not in cache:↵            cache[key] = func(*args, **kwargs)↵        return cache[key]↵    return wrapped
+(lambda f: (f(1, a=2, b=3), f(1, b=3, a=2), f(2, a=2, b=3)))(cache_drop((lambda n: lambda *a, **k: next(n))(iter([10, 20, 30])))) => (10, 10, 20)
+(lambda f: (f(1), f(1), f(2)))(cache_drop((lambda n: lambda key: next(n))(iter([None, 42])))) => (None, None, 42)
+(cache_drop(int).__wrapped__ is int, cache_drop(lambda x: x + 1)(2), cache_drop(lambda x: x + 3)(2)) => (True, 3, 5)
+@@
+Final Fantasy XIV
+Асинхронный бонус рейда
+def raid_bonus(points):
+Верните декоратор для async-функции, возвращающей целое число. Асинхронная обёртка передаёт все аргументы, дожидается результата и прибавляет points. Исключения передавайте вызывающему коду, метаданные сохраняйте.
+Используйте async def wrapped и await func.
+from functools import wraps↵↵def raid_bonus(points):↵    def decorate(func):↵        @wraps(func)↵        async def wrapped(*args, **kwargs):↵            return await func(*args, **kwargs) + points↵        return wrapped↵    return decorate
+__import__('asyncio').run(raid_bonus(3)(__import__('asyncio').sleep)(0, result=7)) => 10
+__import__('inspect').iscoroutinefunction(raid_bonus(-2)(__import__('asyncio').sleep)) => True
+raid_bonus(0)(__import__('asyncio').sleep).__name__ => 'sleep'
+@@
+Trackmania
+Суммарное время вызовов
+def timed_lap(clock, samples):
+Фабрика декоратора. clock возвращает число. До и после каждого вызова функции прочитайте clock и добавьте разницу в список samples, даже если функция завершилась исключением. Сохраните метаданные. Результат и исключения передавайте как есть.
+Считывайте старт перед try, а разницу записывайте в finally.
+from functools import wraps↵↵def timed_lap(clock, samples):↵    def decorate(func):↵        @wraps(func)↵        def wrapped(*args, **kwargs):↵            start = clock()↵            try:↵                return func(*args, **kwargs)↵            finally:↵                samples.append(clock() - start)↵        return wrapped↵    return decorate
+(lambda log: (timed_lap(iter([10, 16]).__next__, log)(abs)(-9), log))([]) => (9, [6])
+(lambda log: after_error(lambda: timed_lap(iter([3, 12]).__next__, log)(int)('bad'), lambda: log))([]) => [9]
+(lambda log: (timed_lap(iter([]).__next__, log)(abs).__name__, log))([]) => ('abs', [])

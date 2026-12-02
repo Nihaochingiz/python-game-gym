@@ -1,0 +1,7 @@
+class RoundNumbers:
+    def __init__(self, total):
+        raise NotImplementedError
+    def __iter__(self):
+        raise NotImplementedError
+    def __next__(self):
+        raise NotImplementedError

@@ -1,0 +1,2 @@
+def tournament_report(text, minimum_laps=1):
+    raise NotImplementedError

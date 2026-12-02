@@ -1,0 +1,5 @@
+class ChunkRoute:
+    def __init__(self, chunks):
+        raise NotImplementedError
+    def __iter__(self):
+        raise NotImplementedError

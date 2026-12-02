@@ -1,0 +1,2 @@
+def stacks(blocks):
+    raise NotImplementedError

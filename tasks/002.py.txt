@@ -1,0 +1,2 @@
+def buy_plan(balance, rifle, armor):
+    raise NotImplementedError

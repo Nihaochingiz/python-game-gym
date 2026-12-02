@@ -1,0 +1,738 @@
+{
+  "modules": [
+    "Числа, условия и функции",
+    "Строки, циклы и последовательности",
+    "Коллекции и сортировка",
+    "Ошибки, валидация и тесты",
+    "Файлы, JSON, CSV и регулярные выражения",
+    "Классы, композиция и dataclasses",
+    "Итераторы, декораторы и контекстные менеджеры",
+    "Алгоритмы и структуры данных",
+    "SQL, SQLite и транзакции",
+    "HTTP, async и интеграционные задачи",
+    "Генераторы и итераторы",
+    "Декораторы"
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Золото за фарм",
+      "game": "Dota 2",
+      "module": 1
+    },
+    {
+      "id": 2,
+      "title": "Бюджет на раунд",
+      "game": "Counter-Strike 2",
+      "module": 1
+    },
+    {
+      "id": 3,
+      "title": "Стопки блоков",
+      "game": "Minecraft",
+      "module": 1
+    },
+    {
+      "id": 4,
+      "title": "Последняя секунда",
+      "game": "Portal",
+      "module": 1
+    },
+    {
+      "id": 5,
+      "title": "Лечение флягой",
+      "game": "Dark Souls",
+      "module": 1
+    },
+    {
+      "id": 6,
+      "title": "Дни до урожая",
+      "game": "Stardew Valley",
+      "module": 1
+    },
+    {
+      "id": 7,
+      "title": "Результат матча",
+      "game": "Rocket League",
+      "module": 1
+    },
+    {
+      "id": 8,
+      "title": "Поставка пластин",
+      "game": "Factorio",
+      "module": 1
+    },
+    {
+      "id": 9,
+      "title": "Шкала веса",
+      "game": "Elden Ring",
+      "module": 1
+    },
+    {
+      "id": 10,
+      "title": "Цена улучшения",
+      "game": "Hades",
+      "module": 1
+    },
+    {
+      "id": 11,
+      "title": "Позывной экипажа",
+      "game": "Among Us",
+      "module": 2
+    },
+    {
+      "id": 12,
+      "title": "Первая победа",
+      "game": "Counter-Strike 2",
+      "module": 2
+    },
+    {
+      "id": 13,
+      "title": "Длинная серия",
+      "game": "Celeste",
+      "module": 2
+    },
+    {
+      "id": 14,
+      "title": "Глубина шахты",
+      "game": "Terraria",
+      "module": 2
+    },
+    {
+      "id": 15,
+      "title": "Финишный рывок",
+      "game": "Mario Kart",
+      "module": 2
+    },
+    {
+      "id": 16,
+      "title": "Накопление блока",
+      "game": "Slay the Spire",
+      "module": 2
+    },
+    {
+      "id": 17,
+      "title": "Заполненные ряды",
+      "game": "Tetris",
+      "module": 2
+    },
+    {
+      "id": 18,
+      "title": "Заряд для прыжков",
+      "game": "No Man's Sky",
+      "module": 2
+    },
+    {
+      "id": 19,
+      "title": "Табличка острова",
+      "game": "Animal Crossing",
+      "module": 2
+    },
+    {
+      "id": 20,
+      "title": "Всплытие",
+      "game": "Subnautica",
+      "module": 2
+    },
+    {
+      "id": 21,
+      "title": "Улов по видам",
+      "game": "Pokémon",
+      "module": 3
+    },
+    {
+      "id": 22,
+      "title": "Общие герои",
+      "game": "Overwatch 2",
+      "module": 3
+    },
+    {
+      "id": 23,
+      "title": "Инвентарь рейда",
+      "game": "World of Warcraft",
+      "module": 3
+    },
+    {
+      "id": 24,
+      "title": "Таблица игроков",
+      "game": "Valorant",
+      "module": 3
+    },
+    {
+      "id": 25,
+      "title": "Уникальные ингредиенты",
+      "game": "Skyrim",
+      "module": 3
+    },
+    {
+      "id": 26,
+      "title": "Города по цивилизациям",
+      "game": "Civilization VI",
+      "module": 3
+    },
+    {
+      "id": 27,
+      "title": "Рецепты из рюкзака",
+      "game": "Fallout",
+      "module": 3
+    },
+    {
+      "id": 28,
+      "title": "Редкости добычи",
+      "game": "Diablo IV",
+      "module": 3
+    },
+    {
+      "id": 29,
+      "title": "Повышение звёзд",
+      "game": "Teamfight Tactics",
+      "module": 3
+    },
+    {
+      "id": 30,
+      "title": "Общие свободные часы",
+      "game": "The Sims",
+      "module": 3
+    },
+    {
+      "id": 31,
+      "title": "Координата из чата",
+      "game": "Minecraft",
+      "module": 4
+    },
+    {
+      "id": 32,
+      "title": "Безопасный KDA",
+      "game": "Dota 2",
+      "module": 4
+    },
+    {
+      "id": 33,
+      "title": "Разбор счёта",
+      "game": "Valorant",
+      "module": 4
+    },
+    {
+      "id": 34,
+      "title": "Обмен монет",
+      "game": "Diablo IV",
+      "module": 4
+    },
+    {
+      "id": 35,
+      "title": "Роль из лобби",
+      "game": "League of Legends",
+      "module": 4
+    },
+    {
+      "id": 36,
+      "title": "Отбраковка измерений",
+      "game": "Fortnite",
+      "module": 4
+    },
+    {
+      "id": 37,
+      "title": "Адрес клетки",
+      "game": "Into the Breach",
+      "module": 4
+    },
+    {
+      "id": 38,
+      "title": "Исправление расчёта жизней",
+      "game": "Super Mario",
+      "module": 4
+    },
+    {
+      "id": 39,
+      "title": "Контракт проверки ключа",
+      "game": "Hollow Knight",
+      "module": 4
+    },
+    {
+      "id": 40,
+      "title": "Тест чужой функции",
+      "game": "Rocket League",
+      "module": 4
+    },
+    {
+      "id": 41,
+      "title": "Журнал квестов",
+      "game": "Skyrim",
+      "module": 5
+    },
+    {
+      "id": 42,
+      "title": "Сохранение семьи",
+      "game": "The Sims",
+      "module": 5
+    },
+    {
+      "id": 43,
+      "title": "CSV с результатами",
+      "game": "Counter-Strike 2",
+      "module": 5
+    },
+    {
+      "id": 44,
+      "title": "Формат кода мира",
+      "game": "Minecraft",
+      "module": 5
+    },
+    {
+      "id": 45,
+      "title": "Разбор строк рейда",
+      "game": "Final Fantasy XIV",
+      "module": 5
+    },
+    {
+      "id": 46,
+      "title": "Экспорт карго",
+      "game": "EVE Online",
+      "module": 5
+    },
+    {
+      "id": 47,
+      "title": "Сноски в журнале",
+      "game": "Disco Elysium",
+      "module": 5
+    },
+    {
+      "id": 48,
+      "title": "Загрузка рекордов",
+      "game": "Trackmania",
+      "module": 5
+    },
+    {
+      "id": 49,
+      "title": "Запись переписи",
+      "game": "StarCraft II",
+      "module": 5
+    },
+    {
+      "id": 50,
+      "title": "CSV для бюджета",
+      "game": "Cities: Skylines",
+      "module": 5
+    },
+    {
+      "id": 51,
+      "title": "Класс орка",
+      "game": "Warcraft",
+      "module": 6
+    },
+    {
+      "id": 52,
+      "title": "Рюкзак с вместимостью",
+      "game": "Minecraft",
+      "module": 6
+    },
+    {
+      "id": 53,
+      "title": "Перезарядка способности",
+      "game": "Overwatch 2",
+      "module": 6
+    },
+    {
+      "id": 54,
+      "title": "Карточка покемона",
+      "game": "Pokémon",
+      "module": 6
+    },
+    {
+      "id": 55,
+      "title": "Грядка с возрастом",
+      "game": "Stardew Valley",
+      "module": 6
+    },
+    {
+      "id": 56,
+      "title": "Жрец как подкласс",
+      "game": "Baldur's Gate 3",
+      "module": 6
+    },
+    {
+      "id": 57,
+      "title": "Счёт и табло",
+      "game": "Rocket League",
+      "module": 6
+    },
+    {
+      "id": 58,
+      "title": "Очередь производства",
+      "game": "Factorio",
+      "module": 6
+    },
+    {
+      "id": 59,
+      "title": "Глубина как свойство",
+      "game": "Subnautica",
+      "module": 6
+    },
+    {
+      "id": 60,
+      "title": "Партия как коллекция",
+      "game": "Dungeons & Dragons",
+      "module": 6
+    },
+    {
+      "id": 61,
+      "title": "Поток номеров комнат",
+      "game": "Hades",
+      "module": 7
+    },
+    {
+      "id": 62,
+      "title": "Ленивый фильтр руды",
+      "game": "Terraria",
+      "module": 7
+    },
+    {
+      "id": 63,
+      "title": "Группы событий матча",
+      "game": "League of Legends",
+      "module": 7
+    },
+    {
+      "id": 64,
+      "title": "Кэш рецептов",
+      "game": "Minecraft",
+      "module": 7
+    },
+    {
+      "id": 65,
+      "title": "Временный режим паузы",
+      "game": "The Sims",
+      "module": 7
+    },
+    {
+      "id": 66,
+      "title": "Попарные разницы",
+      "game": "Trackmania",
+      "module": 7
+    },
+    {
+      "id": 67,
+      "title": "Заказы по партиям",
+      "game": "Overcooked",
+      "module": 7
+    },
+    {
+      "id": 68,
+      "title": "Множитель награды",
+      "game": "Sea of Thieves",
+      "module": 7
+    },
+    {
+      "id": 69,
+      "title": "Сумма очков по ходу",
+      "game": "Slay the Spire",
+      "module": 7
+    },
+    {
+      "id": 70,
+      "title": "Развёртывание груза",
+      "game": "Death Stranding",
+      "module": 7
+    },
+    {
+      "id": 71,
+      "title": "Самый ранний тайминг",
+      "game": "StarCraft II",
+      "module": 8
+    },
+    {
+      "id": 72,
+      "title": "Кратчайший маршрут по комнатам",
+      "game": "Portal",
+      "module": 8
+    },
+    {
+      "id": 73,
+      "title": "Вложенные секции",
+      "game": "Kerbal Space Program",
+      "module": 8
+    },
+    {
+      "id": 74,
+      "title": "Подсчёт районов в дереве",
+      "game": "Civilization VI",
+      "module": 8
+    },
+    {
+      "id": 75,
+      "title": "Окна работы конвейера",
+      "game": "Satisfactory",
+      "module": 8
+    },
+    {
+      "id": 76,
+      "title": "Варианты подъёма",
+      "game": "Celeste",
+      "module": 8
+    },
+    {
+      "id": 77,
+      "title": "Районы по связности",
+      "game": "Cities: Skylines",
+      "module": 8
+    },
+    {
+      "id": 78,
+      "title": "Лучшая серия раундов",
+      "game": "Apex Legends",
+      "module": 8
+    },
+    {
+      "id": 79,
+      "title": "Самые срочные задачи",
+      "game": "FTL",
+      "module": 8
+    },
+    {
+      "id": 80,
+      "title": "Размен сокровищ",
+      "game": "Spelunky",
+      "module": 8
+    },
+    {
+      "id": 81,
+      "title": "Таблица голов",
+      "game": "Rocket League",
+      "module": 9
+    },
+    {
+      "id": 82,
+      "title": "Лидеры матча",
+      "game": "Counter-Strike 2",
+      "module": 9
+    },
+    {
+      "id": 83,
+      "title": "Гильдии без игроков",
+      "game": "World of Warcraft",
+      "module": 9
+    },
+    {
+      "id": 84,
+      "title": "История продаж",
+      "game": "Stardew Valley",
+      "module": 9
+    },
+    {
+      "id": 85,
+      "title": "Уникальный улов",
+      "game": "Pokémon",
+      "module": 9
+    },
+    {
+      "id": 86,
+      "title": "Перевод кредитов",
+      "game": "EVE Online",
+      "module": 9
+    },
+    {
+      "id": 87,
+      "title": "Рекорд на трассе",
+      "game": "Trackmania",
+      "module": 9
+    },
+    {
+      "id": 88,
+      "title": "Рейды выше порога",
+      "game": "Final Fantasy XIV",
+      "module": 9
+    },
+    {
+      "id": 89,
+      "title": "Уникальные посетители по дням",
+      "game": "Animal Crossing",
+      "module": 9
+    },
+    {
+      "id": 90,
+      "title": "Обновление рекорда",
+      "game": "Balatro",
+      "module": 9
+    },
+    {
+      "id": 91,
+      "title": "Клиент профилей",
+      "game": "Dota 2",
+      "module": 10
+    },
+    {
+      "id": 92,
+      "title": "Страницы торговой площадки",
+      "game": "Guild Wars 2",
+      "module": 10
+    },
+    {
+      "id": 93,
+      "title": "Повтор запроса результатов",
+      "game": "Splatoon",
+      "module": 10
+    },
+    {
+      "id": 94,
+      "title": "Параллельное чтение персонажей",
+      "game": "Final Fantasy XIV",
+      "module": 10
+    },
+    {
+      "id": 95,
+      "title": "Денежный бюджет команды",
+      "game": "F1",
+      "module": 10
+    },
+    {
+      "id": 96,
+      "title": "Командная строка для блоков",
+      "game": "Minecraft",
+      "module": 10
+    },
+    {
+      "id": 97,
+      "title": "Отчёт по раундам",
+      "game": "Counter-Strike 2",
+      "module": 10
+    },
+    {
+      "id": 98,
+      "title": "Порядок сборки",
+      "game": "Factorio",
+      "module": 10
+    },
+    {
+      "id": 99,
+      "title": "Импорт журнала поимок",
+      "game": "Pokémon",
+      "module": 10
+    },
+    {
+      "id": 100,
+      "title": "Финал турнира",
+      "game": "Trackmania",
+      "module": 10
+    },
+    {
+      "id": 101,
+      "title": "Итератор раундов",
+      "game": "Counter-Strike 2",
+      "module": 11
+    },
+    {
+      "id": 102,
+      "title": "Повторяемый маршрут",
+      "game": "Minecraft",
+      "module": 11
+    },
+    {
+      "id": 103,
+      "title": "Слияние журналов по времени",
+      "game": "Dota 2",
+      "module": 11
+    },
+    {
+      "id": 104,
+      "title": "Первое появление вида",
+      "game": "Pokémon",
+      "module": 11
+    },
+    {
+      "id": 105,
+      "title": "Вложенные комнаты",
+      "game": "Hades",
+      "module": 11
+    },
+    {
+      "id": 106,
+      "title": "Круги до первого сбоя",
+      "game": "Trackmania",
+      "module": 11
+    },
+    {
+      "id": 107,
+      "title": "Пик урожая в окне",
+      "game": "Stardew Valley",
+      "module": 11
+    },
+    {
+      "id": 108,
+      "title": "Круговая очередь станков",
+      "game": "Factorio",
+      "module": 11
+    },
+    {
+      "id": 109,
+      "title": "Датчик давления с обратной связью",
+      "game": "Subnautica",
+      "module": 11
+    },
+    {
+      "id": 110,
+      "title": "Запись о закрытии журнала",
+      "game": "FTL",
+      "module": 11
+    },
+    {
+      "id": 111,
+      "title": "Результат с меткой режима",
+      "game": "Rocket League",
+      "module": 12
+    },
+    {
+      "id": 112,
+      "title": "Минимальный уровень награды",
+      "game": "Hades",
+      "module": 12
+    },
+    {
+      "id": 113,
+      "title": "Счётчик вызовов тренировки",
+      "game": "Valorant",
+      "module": 12
+    },
+    {
+      "id": 114,
+      "title": "Ограничение повторных розыгрышей",
+      "game": "Slay the Spire",
+      "module": 12
+    },
+    {
+      "id": 115,
+      "title": "Нормализация имени посетителя",
+      "game": "Animal Crossing",
+      "module": 12
+    },
+    {
+      "id": 116,
+      "title": "Журнал входа и выхода",
+      "game": "Stardew Valley",
+      "module": 12
+    },
+    {
+      "id": 117,
+      "title": "Порядок обёрток конвейера",
+      "game": "Factorio",
+      "module": 12
+    },
+    {
+      "id": 118,
+      "title": "Общий кэш поиска предметов",
+      "game": "Diablo IV",
+      "module": 12
+    },
+    {
+      "id": 119,
+      "title": "Асинхронный бонус рейда",
+      "game": "Final Fantasy XIV",
+      "module": 12
+    },
+    {
+      "id": 120,
+      "title": "Суммарное время вызовов",
+      "game": "Trackmania",
+      "module": 12
+    }
+  ]
+}

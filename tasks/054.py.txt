@@ -1,0 +1,5 @@
+class PokemonCard:
+    def __init__(self, species, level):
+        raise NotImplementedError
+    def __str__(self):
+        raise NotImplementedError

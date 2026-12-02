@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3fc">
+  <meta name="style-nonce" content="__STYLE_NONCE__">
+  <title>Python Game Gym</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Python Game Gym, главная"><span class="brand-symbol" aria-hidden="true">&gt;_</span> Python Game Gym</a>
+    <div class="top-progress">
+      <label id="progress-label" for="progress">Прогресс</label>
+      <progress id="progress" value="0"></progress>
+    </div>
+  </header>
+  <main class="layout">
+    <aside class="catalog" aria-label="Каталог">
+      <div class="catalog-head">
+        <h2>Задачник</h2>
+        <input id="search" type="search" placeholder="Игра, задача или номер" aria-label="Поиск задач">
+        <label class="filter"><input type="checkbox" id="unsolved"> Только нерешённые</label>
+      </div>
+      <nav id="catalog" aria-label="Задачи"></nav>
+    </aside>
+    <section class="task">
+      <div class="task-top">
+        <div><p id="module" class="module"></p><span id="game" class="game"></span></div>
+        <button id="lesson" class="quiet" type="button" disabled>Теория</button>
+      </div>
+      <h1 id="title" tabindex="-1">Загрузка задачника…</h1>
+      <article id="condition"></article>
+      <div class="task-nav">
+        <button id="previous" class="quiet" type="button" disabled>Предыдущая</button>
+        <button id="next" class="quiet" type="button" disabled>Следующая</button>
+      </div>
+    </section>
+    <section class="work" aria-label="Решение">
+      <div class="panel editor-panel">
+        <div class="panel-head"><h2><span class="file-icon" aria-hidden="true">❯</span> Решение</h2><span id="saved" role="status">Python 3.12</span></div>
+        <div id="code" class="editor-frame"></div>
+        <div class="actions">
+          <span id="editor-help">Tab / Shift+Tab · отступ<br>Ctrl+Пробел · подсказки<br>Ctrl+Enter · тесты</span>
+          <button id="run" class="primary" type="button" disabled>Запустить тесты</button>
+        </div>
+      </div>
+      <div class="panel output-panel">
+        <div class="panel-head output-head">
+          <div class="tabs" role="tablist" aria-label="Проверка">
+            <button type="button" role="tab" id="results-tab" aria-controls="results" aria-selected="true">Результаты</button>
+            <button type="button" role="tab" id="history-tab" aria-controls="history" aria-selected="false" tabindex="-1">История</button>
+          </div>
+          <span id="result-status" role="status"></span>
+        </div>
+        <div id="results" role="tabpanel" aria-labelledby="results-tab">
+          <pre id="output">Здесь появится вывод тестов.</pre>
+        </div>
+        <div id="history" role="tabpanel" aria-labelledby="history-tab" hidden></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="lesson-dialog" aria-label="Теория модуля">
+    <form method="dialog"><button class="quiet" type="submit">Закрыть</button></form>
+    <article id="lesson-content"></article>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,2 @@
+def season_cost(prices):
+    raise NotImplementedError

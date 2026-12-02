@@ -1,0 +1,2 @@
+def shortest_steps(graph, start, goal):
+    raise NotImplementedError

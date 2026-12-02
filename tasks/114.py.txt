@@ -1,0 +1,2 @@
+def limited_plays(limit):
+    raise NotImplementedError

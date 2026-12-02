@@ -1,0 +1,2 @@
+def balanced_layout(text):
+    raise NotImplementedError

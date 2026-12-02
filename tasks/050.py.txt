@@ -1,0 +1,2 @@
+def budget_csv(rows):
+    raise NotImplementedError

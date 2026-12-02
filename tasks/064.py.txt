@@ -1,0 +1,2 @@
+def memo_recipe(func):
+    raise NotImplementedError

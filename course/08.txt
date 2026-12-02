@@ -1,0 +1,114 @@
+# Алгоритмы и структуры данных
+
+Линейный поиск просматривает до n элементов. Двоичный поиск в отсортированном массиве отбрасывает половину кандидатов и работает за O(log n). Поиск в ширину обходит невзвешенный граф слоями через очередь. В динамическом программировании результат для большого состояния строится из уже вычисленных меньших состояний.
+
+```python
+from bisect import bisect_left
+
+def insertion_index(values, target):
+    return bisect_left(values, target)
+```
+
+Для графа проверьте циклы и недостижимые вершины. Для поиска на границе используйте цель до первого элемента, после последнего и среди повторов.
+@@
+StarCraft II
+Самый ранний тайминг
+def timing_index(times, target):
+В отсортированной по неубыванию последовательности времён с быстрым доступом по индексу (например, list или range) найдите индекс первого времени не меньше target. Если подходящих нет, верните len(times). Работайте за O(log n).
+Используйте bisect_left или реализуйте границы полуинтервала [left, right).
+from bisect import bisect_left↵↵def timing_index(times, target):↵    return bisect_left(times, target)
+timing_index([1, 4, 4, 8], 4) => 1
+timing_index([1, 4], 9) => 2
+timing_index([], 9) => 0
+timing_index(range(10**12), 10**11) => 100000000000
+@@
+Portal
+Кратчайший маршрут по комнатам
+def shortest_steps(graph, start, goal):
+Граф задан словарём комната → последовательность соседних комнат, рёбра направленные, переход стоит один шаг. Ключ может отсутствовать, тогда исходящих рёбер нет. Верните длину кратчайшего пути, 0 при start == goal, None при недостижимости.
+Используйте поиск в ширину и отмечайте посещение при добавлении в очередь.
+from collections import deque↵↵def shortest_steps(graph, start, goal):↵    queue = deque([(start, 0)])↵    seen = {start}↵    while queue:↵        room, distance = queue.popleft()↵        if room == goal:↵            return distance↵        for other in graph.get(room, ()):↵            if other not in seen:↵                seen.add(other)↵                queue.append((other, distance + 1))↵    return None
+shortest_steps({'a': ['b', 'c'], 'b': ['a'], 'c': ['d']}, 'a', 'd') => 2
+shortest_steps({'a': ['b'], 'b': ['a']}, 'a', 'd') => None
+shortest_steps({}, 'a', 'a') => 0
+@@
+Kerbal Space Program
+Вложенные секции
+def balanced_layout(text):
+Проверьте сбалансированность пар (), [] и {}. Остальные символы игнорируйте. Закрывающая скобка должна совпадать с последней непарной открывающей. Верните bool.
+Стек хранит ожидаемые закрывающие скобки в обратном порядке.
+def balanced_layout(text):↵    pairs = {'(': ')', '[': ']', '{': '}'}↵    stack = []↵    for char in text:↵        if char in pairs:↵            stack.append(pairs[char])↵        elif char in ')]}':↵            if not stack or stack.pop() != char:↵                return False↵    return not stack
+balanced_layout('ship{pod[engine(x)]}') => True
+balanced_layout('([)]') => False
+balanced_layout(']') => False
+balanced_layout('abc') => True
+@@
+Civilization VI
+Подсчёт районов в дереве
+def district_total(city):
+Город задан парой (число районов, список дочерних городов такого же вида). Верните сумму районов во всём конечном дереве, включая корень.
+Рекурсивный результат — своё значение плюс сумма результатов детей.
+def district_total(city):↵    districts, children = city↵    return districts + sum(district_total(child) for child in children)
+district_total((2, [(3, []), (1, [(4, [])])])) => 10
+district_total((0, [])) => 0
+district_total((5, [(5, [])])) => 10
+@@
+Satisfactory
+Окна работы конвейера
+def merge_windows(windows):
+Объедините пересекающиеся и соприкасающиеся интервалы (start, end), где start <= end. Верните новый список кортежей в порядке возрастания. Вход не меняйте. Цель O(n log n).
+После сортировки сравнивайте начало нового окна с правой границей последнего.
+def merge_windows(windows):↵    merged = []↵    for start, end in sorted(windows):↵        if merged and start <= merged[-1][1]:↵            old_start, old_end = merged[-1]↵            merged[-1] = old_start, max(old_end, end)↵        else:↵            merged.append((start, end))↵    return merged
+merge_windows([(4, 8), (1, 4), (12, 14), (3, 5)]) => [(1, 8), (12, 14)]
+merge_windows([]) => []
+merge_windows([(1, 9), (2, 3)]) => [(1, 9)]
+@@
+Celeste
+Варианты подъёма
+def climb_routes(height):
+За ход можно подняться на одну либо две ступени. Верните число последовательностей ходов, приводящих ровно на заданную неотрицательную целую высоту. Для нулевой высоты есть одна пустая последовательность. Цель O(height).
+Последний ход пришёл либо с height-1, либо с height-2.
+def climb_routes(height):↵    previous, current = 0, 1↵    for _ in range(height):↵        previous, current = current, previous + current↵    return current
+climb_routes(4) => 5
+climb_routes(0) => 1
+climb_routes(40) => 165580141
+@@
+Cities: Skylines
+Районы по связности
+def district_count(neighbors):
+Дан ненаправленный граф соседства. Все вершины присутствуют как ключи, в том числе изолированные. Верните число компонент связности. Пустой граф имеет ноль компонент.
+Начинайте отдельный обход с каждой ещё не посещённой вершины.
+def district_count(neighbors):↵    seen = set()↵    count = 0↵    for district in neighbors:↵        if district in seen:↵            continue↵        count += 1↵        stack = [district]↵        seen.add(district)↵        while stack:↵            for other in neighbors[stack.pop()]:↵                if other not in seen:↵                    seen.add(other)↵                    stack.append(other)↵    return count
+district_count({'a': ['b'], 'b': ['a'], 'c': []}) => 2
+district_count({}) => 0
+district_count({'a': ['b', 'c'], 'b': ['a'], 'c': ['a']}) => 1
+@@
+Apex Legends
+Лучшая серия раундов
+def best_window(points, size):
+Найдите максимальную сумму ровно size последовательных целых значений. size положителен и не превышает длины списка. Допустимы отрицательные значения. Цель O(n).
+При сдвиге окна вычитайте ушедшее значение и прибавляйте новое.
+def best_window(points, size):↵    total = best = sum(points[:size])↵    for right in range(size, len(points)):↵        total += points[right] - points[right - size]↵        best = max(best, total)↵    return best
+best_window([2, 7, -1, 5], 2) => 9
+best_window([-3, -7, -1], 1) => -1
+best_window([1, 2, 3], 3) => 6
+@@
+FTL
+Самые срочные задачи
+def top_alerts(alerts, limit):
+На входе итерируемые пары (приоритет, название), приоритет целый. Верните до limit имён по убыванию приоритета, равные оставьте в порядке поступления. limit — неотрицательное целое. Цель O(n log(limit + 1)) при limit > 0.
+heapq.nlargest с функцией key сохраняет порядок элементов при равенстве ключа.
+from heapq import nlargest↵↵def top_alerts(alerts, limit):↵    return [name for _, name in nlargest(limit, alerts, key=lambda row: row[0])]
+top_alerts(iter([(1, 'door'), (3, 'air'), (3, 'fire'), (2, 'med')]), 2) => ['air', 'fire']
+top_alerts([(3, 'air')], 0) => []
+top_alerts([(1, 'a'), (2, 'b')], 10) => ['b', 'a']
+@@
+Spelunky
+Размен сокровищ
+def fewest_tokens(amount, values):
+amount — целая неотрицательная цель, values — список положительных целых номиналов с неограниченными запасами. Верните минимальное число жетонов для точной суммы, None если невозможно, 0 для суммы 0.
+Храните оптимальный ответ для каждой промежуточной суммы от 0 до amount.
+def fewest_tokens(amount, values):↵    impossible = amount + 1↵    best = [0] + [impossible] * amount↵    for current in range(1, amount + 1):↵        for value in values:↵            if value <= current:↵                best[current] = min(best[current], best[current - value] + 1)↵    return None if best[amount] == impossible else best[amount]
+fewest_tokens(6, [1, 3, 4]) => 2
+fewest_tokens(5, [2, 4]) => None
+fewest_tokens(0, []) => 0

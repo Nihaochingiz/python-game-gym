@@ -1,0 +1,2 @@
+def wagons(plates, capacity):
+    raise NotImplementedError

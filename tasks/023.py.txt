@@ -1,0 +1,2 @@
+def merge_loot(bags):
+    raise NotImplementedError

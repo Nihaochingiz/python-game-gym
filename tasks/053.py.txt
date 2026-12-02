@@ -1,0 +1,5 @@
+class Ability:
+    def __init__(self, cooldown):
+        raise NotImplementedError
+    def use(self, now):
+        raise NotImplementedError

@@ -1,0 +1,2 @@
+def craft_order(recipes, target):
+    raise NotImplementedError

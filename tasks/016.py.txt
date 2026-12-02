@@ -1,0 +1,2 @@
+def block_needed(cards, incoming):
+    raise NotImplementedError

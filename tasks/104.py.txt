@@ -1,0 +1,2 @@
+def discover_species(catches):
+    raise NotImplementedError

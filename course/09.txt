@@ -1,0 +1,111 @@
+# SQL, SQLite и транзакции
+
+SQLite доступна через `sqlite3`. В SQL фильтруйте отдельные строки через WHERE, собирайте группы через GROUP BY и фильтруйте результаты групп через HAVING. Порядок задаётся явным ORDER BY. Передавайте значения через placeholders, например `?`.
+
+```python
+def wins_for(db, player):
+    row = db.execute("SELECT COUNT(*) FROM wins WHERE player = ?", (player,)).fetchone()
+    return row[0]
+```
+
+Для транзакции несколько изменений должны либо завершиться вместе, либо откатиться. Для повторяемых тестов подходит отдельная база в памяти. В примерах задач `database(sql, action)` создаёт такую базу, выполняет SQL и передаёт соединение функции action.
+@@
+Rocket League
+Таблица голов
+def goals_for(db, player):
+db — sqlite3.Connection. Таблица goals(player TEXT, minute INTEGER) содержит по одной строке на гол. Посчитайте голы игрока по точному совпадению имени через SQL с параметром. Верните int.
+COUNT(*) возвращает 0 даже при отсутствии строк.
+def goals_for(db, player):↵    return db.execute('SELECT COUNT(*) FROM goals WHERE player = ?', (player,)).fetchone()[0]
+database("CREATE TABLE goals(player TEXT, minute INTEGER); INSERT INTO goals VALUES ('Ada',1),('Ada',2),('Lin',3);", lambda db: goals_for(db, 'Ada')) => 2
+database("CREATE TABLE goals(player TEXT, minute INTEGER);", lambda db: goals_for(db, 'Lin')) => 0
+database("CREATE TABLE goals(player TEXT, minute INTEGER); INSERT INTO goals VALUES ('Ada',1);", lambda db: goals_for(db, "' OR 1=1 --")) => 0
+@@
+Counter-Strike 2
+Лидеры матча
+def leaderboard(db, limit):
+Таблица rounds(player TEXT, kills INTEGER) имеет неотрицательные kills. Верните до limit кортежей (игрок, сумма) по убыванию суммы и возрастанию имени. limit неотрицателен. Выполните агрегацию в SQL.
+SUM, GROUP BY, ORDER BY и LIMIT можно выразить одним запросом.
+def leaderboard(db, limit):↵    return db.execute('SELECT player, SUM(kills) AS total FROM rounds GROUP BY player ORDER BY total DESC, player ASC LIMIT ?', (limit,)).fetchall()
+database("CREATE TABLE rounds(player TEXT, kills INTEGER); INSERT INTO rounds VALUES ('B',2),('B',3),('A',5),('C',6);", lambda db: leaderboard(db, 2)) => [('C', 6), ('A', 5)]
+database("CREATE TABLE rounds(player TEXT, kills INTEGER);", lambda db: leaderboard(db, 5)) => []
+database("CREATE TABLE rounds(player TEXT, kills INTEGER); INSERT INTO rounds VALUES ('A',1);", lambda db: leaderboard(db, 0)) => []
+@@
+World of Warcraft
+Гильдии без игроков
+def empty_guilds(db):
+Есть таблицы guilds(id INTEGER PRIMARY KEY, name TEXT) и members(guild_id INTEGER, name TEXT). Верните список имён гильдий без участников по имени, с сохранением повторов при одинаковых именах.
+LEFT JOIN с проверкой на NULL или NOT EXISTS подходят для поиска отсутствующих связей.
+def empty_guilds(db):↵    rows = db.execute('SELECT g.name FROM guilds g WHERE NOT EXISTS (SELECT 1 FROM members m WHERE m.guild_id = g.id) ORDER BY g.name')↵    return [name for (name,) in rows]
+database("CREATE TABLE guilds(id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE members(guild_id INTEGER, name TEXT); INSERT INTO guilds VALUES (1,'Z'),(2,'A'),(3,'C'); INSERT INTO members VALUES (3,'Fox');", empty_guilds) => ['A', 'Z']
+database("CREATE TABLE guilds(id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE members(guild_id INTEGER, name TEXT);", empty_guilds) => []
+database("CREATE TABLE guilds(id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE members(guild_id INTEGER, name TEXT); INSERT INTO guilds VALUES (1,'A'),(2,'A');", empty_guilds) => ['A', 'A']
+@@
+Stardew Valley
+История продаж
+def record_sale(db, item, count):
+Добавьте одну запись в sales(id INTEGER PRIMARY KEY, item TEXT, count INTEGER). count строго положителен, иначе ValueError. Верните id новой записи. Управление commit и rollback оставьте вызывающему коду.
+INSERT с параметрами возвращает cursor с lastrowid.
+def record_sale(db, item, count):↵    if count <= 0:↵        raise ValueError('nonpositive sale')↵    return db.execute('INSERT INTO sales(item, count) VALUES (?, ?)', (item, count)).lastrowid
+database("CREATE TABLE sales(id INTEGER PRIMARY KEY, item TEXT, count INTEGER);", lambda db: (record_sale(db, 'a', 2), record_sale(db, "b's", 1), db.execute('SELECT item,count FROM sales ORDER BY id').fetchall())) => (1, 2, [('a', 2), ("b's", 1)])
+database("CREATE TABLE sales(id INTEGER PRIMARY KEY, item TEXT, count INTEGER);", lambda db: record_sale(db, 'a', 0)) => raises ValueError
+database("CREATE TABLE sales(id INTEGER PRIMARY KEY, item TEXT, count INTEGER);", lambda db: (record_sale(db, 'a', 1), db.rollback(), db.execute('SELECT COUNT(*) FROM sales').fetchone()[0])) => (1, None, 0)
+@@
+Pokémon
+Уникальный улов
+def add_catch(db, species):
+В catches(species TEXT PRIMARY KEY) добавьте вид с учётом регистра. Верните True при добавлении, False если вид уже записан. Оставьте транзакцию вызывающему коду.
+INSERT ... ON CONFLICT(species) DO NOTHING позволяет использовать rowcount.
+def add_catch(db, species):↵    return db.execute('INSERT INTO catches VALUES (?) ON CONFLICT(species) DO NOTHING', (species,)).rowcount == 1
+database("CREATE TABLE catches(species TEXT PRIMARY KEY);", lambda db: (add_catch(db, 'Abra'), add_catch(db, 'Abra'))) => (True, False)
+database("CREATE TABLE catches(species TEXT PRIMARY KEY);", lambda db: (add_catch(db, 'A'), add_catch(db, 'a'))) => (True, True)
+database("CREATE TABLE catches(species TEXT PRIMARY KEY); INSERT INTO catches VALUES ('Abra');", lambda db: add_catch(db, 'Abra')) => False
+@@
+EVE Online
+Перевод кредитов
+def transfer(db, sender, recipient, amount):
+wallets(name TEXT PRIMARY KEY, balance INTEGER) хранит неотрицательные балансы. В соединении нет открытой транзакции, используется стандартный режим sqlite3. amount — положительное целое, имена должны различаться и существовать, средств должно хватать. Иначе вызовите ValueError и оставьте балансы как были. При успехе сохраните обе операции одним commit и верните None.
+Используйте with db и условный UPDATE отправителя. Если второе изменение не удалось, исключение откатит первое.
+def transfer(db, sender, recipient, amount):↵    if amount <= 0 or sender == recipient:↵        raise ValueError('invalid transfer')↵    with db:↵        debit = db.execute('UPDATE wallets SET balance = balance - ? WHERE name = ? AND balance >= ?', (amount, sender, amount))↵        if debit.rowcount != 1:↵            raise ValueError('sender unavailable or insufficient funds')↵        credit = db.execute('UPDATE wallets SET balance = balance + ? WHERE name = ?', (amount, recipient))↵        if credit.rowcount != 1:↵            raise ValueError('recipient unavailable')
+database("CREATE TABLE wallets(name TEXT PRIMARY KEY, balance INTEGER); INSERT INTO wallets VALUES ('A',10),('B',0);", lambda db: (transfer(db, 'A', 'B', 10), db.execute('SELECT balance FROM wallets ORDER BY name').fetchall())) => (None, [(0,), (10,)])
+database("CREATE TABLE wallets(name TEXT PRIMARY KEY, balance INTEGER); INSERT INTO wallets VALUES ('A',10);", lambda db: transfer(db, 'A', 'A', 1)) => raises ValueError
+database("CREATE TABLE wallets(name TEXT PRIMARY KEY, balance INTEGER); INSERT INTO wallets VALUES ('A',10);", lambda db: after_error(lambda: transfer(db, 'A', 'B', 2), lambda: db.execute('SELECT balance FROM wallets').fetchone()[0])) => 10
+@@
+Trackmania
+Рекорд на трассе
+def best_time(db, track):
+Таблица laps(track TEXT, time_ms INTEGER) хранит целые времена. Верните минимальное время на указанной трассе или None, если записей нет. Агрегируйте в SQL.
+MIN возвращает NULL для пустой выборки.
+def best_time(db, track):↵    return db.execute('SELECT MIN(time_ms) FROM laps WHERE track = ?', (track,)).fetchone()[0]
+database("CREATE TABLE laps(track TEXT, time_ms INTEGER); INSERT INTO laps VALUES ('A',12),('B',4),('A',8);", lambda db: best_time(db, 'A')) => 8
+database("CREATE TABLE laps(track TEXT, time_ms INTEGER); INSERT INTO laps VALUES ('A',8);", lambda db: best_time(db, 'a')) => None
+database("CREATE TABLE laps(track TEXT, time_ms INTEGER);", lambda db: best_time(db, 'A')) => None
+@@
+Final Fantasy XIV
+Рейды выше порога
+def active_raids(db, minimum):
+Есть raids(raid TEXT, cleared INTEGER), где cleared равен 0 или 1. Верните список (имя, число успешных заходов) для рейдов с не менее minimum успехов. minimum неотрицателен, при нуле включайте рейды без успехов. Сортируйте по имени.
+SUM(cleared) считает успехи, а HAVING применяет фильтр после группировки.
+def active_raids(db, minimum):↵    return db.execute('SELECT raid, SUM(cleared) AS wins FROM raids GROUP BY raid HAVING wins >= ? ORDER BY raid', (minimum,)).fetchall()
+database("CREATE TABLE raids(raid TEXT, cleared INTEGER); INSERT INTO raids VALUES ('Z',1),('Z',1),('A',1),('A',0);", lambda db: active_raids(db, 2)) => [('Z', 2)]
+database("CREATE TABLE raids(raid TEXT, cleared INTEGER); INSERT INTO raids VALUES ('A',0);", lambda db: active_raids(db, 0)) => [('A', 0)]
+database("CREATE TABLE raids(raid TEXT, cleared INTEGER);", lambda db: active_raids(db, 1)) => []
+@@
+Animal Crossing
+Уникальные посетители по дням
+def day_visitors(db):
+В visits(day TEXT, visitor TEXT) могут быть повторные визиты. Верните список пар (день, число уникальных посетителей) по возрастанию дня ISO YYYY-MM-DD. Имена сравниваются с учётом регистра.
+COUNT(DISTINCT visitor) считает уникальные имена в каждой группе.
+def day_visitors(db):↵    return db.execute('SELECT day, COUNT(DISTINCT visitor) FROM visits GROUP BY day ORDER BY day').fetchall()
+database("CREATE TABLE visits(day TEXT, visitor TEXT); INSERT INTO visits VALUES ('2026-04-02','A'),('2026-04-01','A'),('2026-04-01','A'),('2026-04-01','B');", day_visitors) => [('2026-04-01', 2), ('2026-04-02', 1)]
+database("CREATE TABLE visits(day TEXT, visitor TEXT);", day_visitors) => []
+database("CREATE TABLE visits(day TEXT, visitor TEXT); INSERT INTO visits VALUES ('2026-04-01','A'),('2026-04-01','a');", day_visitors) => [('2026-04-01', 2)]
+@@
+Balatro
+Обновление рекорда
+def save_high(db, player, score):
+В highs(player TEXT PRIMARY KEY, score INTEGER) вставьте новый рекорд или замените существующий только при улучшении. Верните итоговый лучший результат. Используйте SQL UPSERT, оставьте commit вызывающему коду.
+В ON CONFLICT DO UPDATE доступны текущая строка и excluded со входным значением.
+def save_high(db, player, score):↵    return db.execute('INSERT INTO highs VALUES (?, ?) ON CONFLICT(player) DO UPDATE SET score = MAX(highs.score, excluded.score) RETURNING score', (player, score)).fetchone()[0]
+database("CREATE TABLE highs(player TEXT PRIMARY KEY, score INTEGER);", lambda db: (save_high(db, 'A', 7), save_high(db, 'A', 4), save_high(db, 'A', 12))) => (7, 7, 12)
+database("CREATE TABLE highs(player TEXT PRIMARY KEY, score INTEGER); INSERT INTO highs VALUES ('B',10);", lambda db: save_high(db, 'B', 10)) => 10
+database("CREATE TABLE highs(player TEXT PRIMARY KEY, score INTEGER);", lambda db: (save_high(db, 'A', 7), save_high(db, 'B', 4), db.execute('SELECT * FROM highs ORDER BY player').fetchall())) => (7, 4, [('A', 7), ('B', 4)])

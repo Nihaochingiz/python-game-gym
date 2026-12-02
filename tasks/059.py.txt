@@ -1,0 +1,8 @@
+class Dive:
+    def __init__(self, limit):
+        raise NotImplementedError
+    def descend(self, meters):
+        raise NotImplementedError
+    @property
+    def depth(self):
+        raise NotImplementedError

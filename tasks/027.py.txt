@@ -1,0 +1,2 @@
+def craftable(recipes, stock):
+    raise NotImplementedError

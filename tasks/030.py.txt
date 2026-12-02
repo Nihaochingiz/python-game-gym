@@ -1,0 +1,2 @@
+def common_hours(schedules):
+    raise NotImplementedError

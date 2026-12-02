@@ -1,0 +1,2 @@
+def cargo_units(manifest):
+    raise NotImplementedError

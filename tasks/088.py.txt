@@ -1,0 +1,2 @@
+def active_raids(db, minimum):
+    raise NotImplementedError

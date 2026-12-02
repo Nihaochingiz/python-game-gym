@@ -1,0 +1,115 @@
+# Классы, композиция и dataclasses
+
+Экземпляр хранит своё состояние. `__init__` задаёт начальные значения, методы изменяют их через `self`. Создавайте изменяемые коллекции отдельно для каждого экземпляра. Для объектов-значений пригодится `@dataclass(frozen=True)`. Композиция означает, что объект использует другой объект через его публичный интерфейс.
+
+```python
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Position:
+    x: int
+    y: int
+```
+
+Для объектов с состоянием проверяйте последовательность вызовов, границы и независимость двух экземпляров.
+@@
+Warcraft
+Класс орка
+class Orc: / >def __init__(self, name, hp): / >def take_damage(self, amount): / >def is_alive(self):
+Публичные поля name и hp. Начальное здоровье и урон — целые неотрицательные. take_damage уменьшает hp, ограничивает его снизу нулём и возвращает остаток. is_alive возвращает bool.
+Сначала обновите self.hp, затем верните его.
+class Orc:↵    def __init__(self, name, hp):↵        self.name = name↵        self.hp = hp↵↵    def take_damage(self, amount):↵        self.hp = max(0, self.hp - amount)↵        return self.hp↵↵    def is_alive(self):↵        return self.hp > 0
+Orc('Grom', 50).take_damage(12) => 38
+(lambda orc: (orc.name, orc.take_damage(9), orc.is_alive(), orc.hp))(Orc('Duro', 8)) => ('Duro', 0, False, 0)
+Orc('New', 1).is_alive() => True
+(lambda orc: (orc.take_damage(2), orc.take_damage(2), orc.hp))(Orc('X', 5)) => (3, 1, 1)
+@@
+Minecraft
+Рюкзак с вместимостью
+class Backpack: / >def __init__(self, capacity): / >def add(self, item): / >def items(self):
+capacity — максимальное число элементов, целое неотрицательное. add добавляет строку и возвращает True, если осталось место, иначе False. Повторы разрешены. items возвращает новый список содержимого по порядку.
+Храните внутренний список в экземпляре. Для чтения сделайте копию.
+class Backpack:↵    def __init__(self, capacity):↵        self.capacity = capacity↵        self._items = []↵↵    def add(self, item):↵        if len(self._items) >= self.capacity:↵            return False↵        self._items.append(item)↵        return True↵↵    def items(self):↵        return self._items.copy()
+Backpack(0).add('stone') => False
+(lambda bag: (bag.add('wood'), bag.add('wood'), bag.add('sand'), bag.items()))(Backpack(2)) => (True, True, False, ['wood', 'wood'])
+(lambda bag: (bag.items().append('wood'), bag.items(), Backpack(4).items()))(Backpack(4)) => (None, [], [])
+@@
+Overwatch 2
+Перезарядка способности
+class Ability: / >def __init__(self, cooldown): / >def use(self, now):
+cooldown и now — неотрицательные целые. Вызовы use идут по неубыванию now. Первый всегда успешен. Следующие успешны через cooldown секунд после последнего успеха включительно. use возвращает bool. Отказ не сдвигает перезарядку.
+Храните момент следующего допустимого использования.
+class Ability:↵    def __init__(self, cooldown):↵        self.cooldown = cooldown↵        self.ready_at = 0↵↵    def use(self, now):↵        if now < self.ready_at:↵            return False↵        self.ready_at = now + self.cooldown↵        return True
+(lambda a: [a.use(t) for t in (0, 3, 5, 6, 10)])(Ability(5)) => [True, False, True, False, True]
+(lambda a: [a.use(2), a.use(2)])(Ability(0)) => [True, True]
+(lambda a, b: (a.use(0), b.use(0)))(Ability(5), Ability(5)) => (True, True)
+@@
+Pokémon
+Карточка покемона
+class PokemonCard: / >def __init__(self, species, level): / >def __str__(self):
+Сделайте неизменяемый dataclass с полями species и level. Равенство и хеш определяются обоими полями. str(card) возвращает строку вида 'Abra Lv.5'.
+С frozen=True конструктор, сравнение и хеш сгенерирует dataclass.
+from dataclasses import dataclass↵↵@dataclass(frozen=True)↵class PokemonCard:↵    species: str↵    level: int↵↵    def __str__(self):↵        return f'{self.species} Lv.{self.level}'
+str(PokemonCard('Abra', 5)) => 'Abra Lv.5'
+len({PokemonCard('Abra', 5), PokemonCard('Abra', 5), PokemonCard('Abra', 6)}) => 2
+setattr(PokemonCard('Abra', 1), 'level', 2) => raises AttributeError
+@@
+Stardew Valley
+Грядка с возрастом
+class Crop: / >def __init__(self, growth_days): / >def water(self): / >def ready(self):
+growth_days — положительное целое. При создании возраст ноль. water увеличивает возраст на один и возвращает новый возраст. ready возвращает True с момента достижения growth_days.
+Сравнивайте возраст через >=. Возраст продолжает расти после созревания.
+class Crop:↵    def __init__(self, growth_days):↵        self.age = 0↵        self.growth_days = growth_days↵↵    def water(self):↵        self.age += 1↵        return self.age↵↵    def ready(self):↵        return self.age >= self.growth_days
+Crop(1).ready() => False
+(lambda c: (c.water(), c.ready(), c.water(), c.ready()))(Crop(2)) => (1, False, 2, True)
+(lambda c: (c.water(), c.water(), c.ready()))(Crop(1)) => (1, 2, True)
+@@
+Baldur's Gate 3
+Жрец как подкласс
+class Adventurer: / >def __init__(self, name): / >def role(self): / class Cleric(Adventurer): / >def role(self):
+Adventurer хранит публичное имя name и возвращает 'adventurer' из role(). Cleric наследует конструктор, переопределяет role и возвращает 'healer'.
+Переопределите один метод и используйте конструктор базового класса.
+class Adventurer:↵    def __init__(self, name):↵        self.name = name↵↵    def role(self):↵        return 'adventurer'↵↵class Cleric(Adventurer):↵    def role(self):↵        return 'healer'
+Cleric('Mira').role() => 'healer'
+(Cleric('Mira').name, isinstance(Cleric('Mira'), Adventurer)) => ('Mira', True)
+Adventurer('Mira').role() => 'adventurer'
+@@
+Rocket League
+Счёт и табло
+class Score: / >def __init__(self): / >def goal(self, team): / class Scoreboard: / >def __init__(self, score): / >def render(self):
+Score хранит публичные целые home и away, изначально нули. goal('home') и goal('away') добавляют очко нужной стороне. Для другой команды вызовите ValueError. Scoreboard хранит ссылку на переданный Score и render возвращает текущий счёт, например '2:1'.
+Scoreboard читает поля при каждом render, поэтому видит поздние изменения.
+class Score:↵    def __init__(self):↵        self.home = self.away = 0↵↵    def goal(self, team):↵        if team == 'home':↵            self.home += 1↵        elif team == 'away':↵            self.away += 1↵        else:↵            raise ValueError('unknown team')↵↵class Scoreboard:↵    def __init__(self, score):↵        self.score = score↵↵    def render(self):↵        return f'{self.score.home}:{self.score.away}'
+Scoreboard(Score()).render() => '0:0'
+(lambda s: (lambda b: (s.goal('away'), s.goal('home'), s.goal('home'), b.render())[-1])(Scoreboard(s)))(Score()) => '2:1'
+Score().goal('blue') => raises ValueError
+@@
+Factorio
+Очередь производства
+class FactoryQueue: / >def __init__(self): / >def enqueue(self, recipe): / >def next_recipe(self):
+enqueue добавляет название рецепта в конец очереди. next_recipe удаляет и возвращает самый старый рецепт либо None для пустой очереди.
+collections.deque умеет эффективно удалять элемент слева.
+from collections import deque↵↵class FactoryQueue:↵    def __init__(self):↵        self._queue = deque()↵↵    def enqueue(self, recipe):↵        self._queue.append(recipe)↵↵    def next_recipe(self):↵        return self._queue.popleft() if self._queue else None
+FactoryQueue().next_recipe() => None
+(lambda q: (q.enqueue('gear'), q.enqueue('wire'), [q.next_recipe() for _ in range(3)])[-1])(FactoryQueue()) => ['gear', 'wire', None]
+(lambda q: (q.enqueue('gear'), FactoryQueue().next_recipe())[-1])(FactoryQueue()) => None
+@@
+Subnautica
+Глубина как свойство
+class Dive: / >def __init__(self, limit): / >def descend(self, meters): / >@property / >def depth(self):
+limit и meters — неотрицательные целые. Начальная depth равна нулю. descend увеличивает глубину до заданного лимита включительно и возвращает новую глубину. depth доступна как свойство для чтения.
+Храните глубину в _depth. У свойства не должно быть сеттера.
+class Dive:↵    def __init__(self, limit):↵        self.limit = limit↵        self._depth = 0↵↵    def descend(self, meters):↵        self._depth = min(self.limit, self._depth + meters)↵        return self._depth↵↵    @property↵    def depth(self):↵        return self._depth
+Dive(22).depth => 0
+(lambda d: (d.descend(8), d.descend(9), d.depth))(Dive(10)) => (8, 10, 10)
+setattr(Dive(9), 'depth', 4) => raises AttributeError
+@@
+Dungeons & Dragons
+Партия как коллекция
+class Party: / >def __init__(self, members): / >def __len__(self): / >def __iter__(self):
+members — итерируемая последовательность имён. Сделайте снимок в момент создания. len возвращает число участников. Каждый новый обход начинается с первого участника. Сохраняйте порядок и повторы.
+Храните tuple(members), а __iter__ пусть возвращает iter(self._members).
+class Party:↵    def __init__(self, members):↵        self._members = tuple(members)↵↵    def __len__(self):↵        return len(self._members)↵↵    def __iter__(self):↵        return iter(self._members)
+(len(Party(['A', 'B'])), list(Party(['A', 'B']))) => (2, ['A', 'B'])
+(lambda p: (list(p), list(p)))(Party(iter(['A', 'A']))) => (['A', 'A'], ['A', 'A'])
+(lambda names: (lambda p: (names.append('B'), list(p))[-1])(Party(names)))(['A']) => ['A']

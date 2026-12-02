@@ -1,0 +1,2 @@
+def farm_gold(creeps: int, gold_per_creep: int, bonus: int = 0) -> int:
+    raise NotImplementedError

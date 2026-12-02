@@ -1,0 +1,2 @@
+def raid_damage(lines):
+    raise NotImplementedError

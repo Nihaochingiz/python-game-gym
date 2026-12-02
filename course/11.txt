@@ -1,0 +1,118 @@
+# Генераторы и итераторы
+
+Итерируемый объект отдаёт итератор через `iter(obj)`. Итератор возвращает себя из `__iter__` и выдаёт элементы через `__next__`. Когда элементы закончились, он поднимает `StopIteration`. Один список можно обойти дважды, а один исчерпанный итератор во второй раз уже ничего не выдаст.
+
+Функция с `yield` возвращает генератор. Его тело выполняется по запросу и приостанавливается в точке `yield`. `yield from` делегирует выдачу элементов вложенному итератору. `send(value)` продолжает работу и передаёт значение в приостановленное выражение `yield`. Перед первым `send` с непустым значением продвиньте генератор через `next`.
+
+```python
+def alternate_modes():
+    while True:
+        yield "explore"
+        yield "build"
+
+modes = alternate_modes()
+assert [next(modes), next(modes)] == ["explore", "build"]
+```
+
+Для проверки ленивости передайте вход, который фиксирует чтения. После создания генератора журнал должен оставаться пустым. После первого `next` должны быть прочитаны только данные, нужные для первого ответа.
+@@
+Counter-Strike 2
+Итератор раундов
+class RoundNumbers: / >def __init__(self, total): / >def __iter__(self): / >def __next__(self):
+Реализуйте класс-итератор, выдающий целые номера с 1 по total включительно. total неотрицателен. iter возвращает тот же объект. После исчерпания каждый следующий next поднимает StopIteration.
+Храните номер следующего раунда в экземпляре. Проверьте границу до увеличения номера.
+class RoundNumbers:↵    def __init__(self, total):↵        self.total = total↵        self.next_round = 1↵↵    def __iter__(self):↵        return self↵↵    def __next__(self):↵        if self.next_round > self.total:↵            raise StopIteration↵        number = self.next_round↵        self.next_round += 1↵        return number
+list(RoundNumbers(3)) => [1, 2, 3]
+next(RoundNumbers(0)) => raises StopIteration
+(lambda rounds: (iter(rounds) is rounds, next(rounds), list(rounds), list(rounds)))(RoundNumbers(2)) => (True, 1, [2], [])
+@@
+Minecraft
+Повторяемый маршрут
+class ChunkRoute: / >def __init__(self, chunks): / >def __iter__(self):
+При создании сохраните снимок последовательности координат чанков. Каждый вызов iter(route) должен создавать отдельный обход с начала. Сохраняйте дубликаты и порядок. Последующие правки исходной коллекции не меняют маршрут.
+Сохраните кортеж и возвращайте новый итератор по нему.
+class ChunkRoute:↵    def __init__(self, chunks):↵        self.chunks = tuple(chunks)↵↵    def __iter__(self):↵        return iter(self.chunks)
+list(ChunkRoute([(1, 2), (1, 2), (7, 0)])) => [(1, 2), (1, 2), (7, 0)]
+(lambda route: (next(iter(route)), list(route), list(route)))(ChunkRoute([(0, 0), (1, 0)])) => ((0, 0), [(0, 0), (1, 0)], [(0, 0), (1, 0)])
+(lambda chunks: (route := ChunkRoute(chunks), chunks.clear(), list(route))[-1])([(2, 3)]) => [(2, 3)]
+@@
+Dota 2
+Слияние журналов по времени
+def merge_events(left, right):
+Оба входа — итерируемые потоки пар (время, событие), отсортированные по времени. Лениво объедините их в общий поток. При равном времени выдайте события слева перед событиями справа, сохраняя порядок каждого входа. На каждый поток храните не больше одного ещё не выданного события.
+У heapq.merge есть параметр key, который позволяет сравнивать только время.
+from heapq import merge↵↵def merge_events(left, right):↵    return merge(left, right, key=lambda event: event[0])
+list(merge_events([(1, 'a'), (3, 'z')], [(2, 'b'), (3, 'y')])) => [(1, 'a'), (2, 'b'), (3, 'z'), (3, 'y')]
+list(merge_events([], iter([(3, 'event')]))) => [(3, 'event')]
+next(merge_events(((i, 'left') for i in range(10**12)), [(8, 'right')])) => (0, 'left')
+@@
+Pokémon
+Первое появление вида
+def discover_species(catches):
+Лениво выдавайте первое появление каждого имени из потока catches. Сохраняйте порядок и различайте регистр. До первого next не читайте вход и не заглядывайте после очередной выданной записи.
+Множество уже увиденных имён хранится между yield.
+def discover_species(catches):↵    seen = set()↵    for name in catches:↵        if name not in seen:↵            seen.add(name)↵            yield name
+list(discover_species(iter(['Abra', 'Eevee', 'Abra', 'abra']))) => ['Abra', 'Eevee', 'abra']
+list(discover_species([])) => []
+(lambda src: (out := discover_species(src), next(src), next(out), next(src))[1:])(iter(['skip', 'first', 'unread'])) => ('skip', 'first', 'unread')
+@@
+Hades
+Вложенные комнаты
+def encounters(tree):
+Дерево задано как вложенные списки и строки. Лениво выдавайте строки слева направо. Каждый список разворачивайте на месте, пустые списки пропускайте. Строки выдавайте целиком.
+В генераторе рекурсивно делегируйте обход дочернего элемента через yield from.
+def encounters(tree):↵    if isinstance(tree, str):↵        yield tree↵        return↵    for child in tree:↵        yield from encounters(child)
+list(encounters(['hall', ['shop', [], ['boss']], 'exit'])) => ['hall', 'shop', 'boss', 'exit']
+list(encounters('boss')) => ['boss']
+list(encounters([[], [[]]])) => []
+@@
+Trackmania
+Круги до первого сбоя
+def valid_laps(samples, cutoff):
+Лениво выдавайте времена из начала потока, пока каждое время строго меньше cutoff. Первое нарушившее условие значение прочитайте, но не выдавайте. После него вход больше не читайте.
+При первом нарушении завершите генератор через return.
+def valid_laps(samples, cutoff):↵    for sample in samples:↵        if sample >= cutoff:↵            return↵        yield sample
+list(valid_laps([25, 27, 30, 21], 30)) => [25, 27]
+list(valid_laps([30, 20], 30)) => []
+(lambda samples: (list(valid_laps(samples, 30)), next(samples)))(iter([25, 31, 28])) => ([25], 28)
+@@
+Stardew Valley
+Пик урожая в окне
+def rolling_harvest(days, size):
+Лениво выдавайте максимальный урожай каждого полного окна из size дней, сдвигая окно на один день. size — положительное целое, иной целый размер вызывает ValueError при начале обхода. Вход — однопроходный поток целых чисел. Храните только текущее окно и не читайте дальше первого ответа, пока его не запросят.
+deque(maxlen=size) автоматически вытесняет самый старый день.
+from collections import deque↵↵def rolling_harvest(days, size):↵    if size <= 0:↵        raise ValueError('invalid window size')↵    window = deque(maxlen=size)↵    for amount in days:↵        window.append(amount)↵        if len(window) == size:↵            yield max(window)
+list(rolling_harvest(iter([6, 3, 5, 2]), 2)) => [6, 5, 5]
+list(rolling_harvest([2], 3)) => []
+list(rolling_harvest([], 0)) => raises ValueError
+(lambda days: (next(rolling_harvest(days, 2)), next(days)))(iter([7, 6, 5])) => (7, 5)
+@@
+Factorio
+Круговая очередь станков
+def assembly_ticks(stations):
+stations — список отдельных потоков изделий. Лениво обходите станки по кругу, беря по одному изделию за ход. Исчерпанные станки удаляйте из обхода. Внутренние потоки могут быть бесконечными. Поддержите пустой список и однопроходные потоки.
+Положите итераторы в deque. После успешного next возвращайте итератор в конец очереди.
+from collections import deque↵↵def assembly_ticks(stations):↵    queue = deque(map(iter, stations))↵    while queue:↵        station = queue.popleft()↵        try:↵            item = next(station)↵        except StopIteration:↵            continue↵        queue.append(station)↵        yield item
+list(assembly_ticks([iter('ABC'), [], iter('xy')])) => ['A', 'x', 'B', 'y', 'C']
+list(assembly_ticks([])) => []
+(lambda output: [next(output) for _ in range(4)])(assembly_ticks([iter(range(10**12)), ['x', 'y']])) => [0, 'x', 1, 'y']
+@@
+Subnautica
+Датчик давления с обратной связью
+def depth_sensor(start):
+Реализуйте бесконечный генератор. Первый next выдаёт start. После send(delta) прибавьте целое delta к последней глубине с ограничением снизу нулём и выдайте результат. Обычный next после запуска оставляет глубину прежней.
+В выражении delta = yield depth переменная delta получит None после next и значение аргумента после send.
+def depth_sensor(start):↵    depth = start↵    while True:↵        delta = yield depth↵        if delta is not None:↵            depth = max(0, depth + delta)
+(lambda sensor: (next(sensor), sensor.send(5), sensor.send(-9)))(depth_sensor(2)) => (2, 7, 0)
+(lambda sensor: (next(sensor), next(sensor), sensor.send(0)))(depth_sensor(7)) => (7, 7, 7)
+next(depth_sensor(0)) => 0
+@@
+FTL
+Запись о закрытии журнала
+def watch_alerts(alerts, finished):
+Лениво выдавайте события из alerts. После начала обхода вызовите finished() ровно один раз при исчерпании, явном close или исключении из alerts. Исключения из входа передавайте наружу. При простом создании генератора finished не вызывайте.
+Оберните yield from в try/finally.
+def watch_alerts(alerts, finished):↵    try:↵        yield from alerts↵    finally:↵        finished()
+(lambda log: (list(watch_alerts(['alarm'], lambda: log.append('done'))), log))([]) => (['alarm'], ['done'])
+(lambda log: (stream := watch_alerts(['a', 'b'], lambda: log.append('done')), next(stream), stream.close(), stream.close(), log)[1:])([]) => ('a', None, None, ['done'])
+(lambda log: (watch_alerts([], lambda: log.append('done')), list(log))[-1])([]) => []

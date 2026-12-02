@@ -1,0 +1,2 @@
+def top_alerts(alerts, limit):
+    raise NotImplementedError

@@ -1,0 +1,113 @@
+# Строки, циклы и последовательности
+
+`for` обходит элементы, `enumerate` даёт ещё индекс, а `while` удобен, когда число шагов заранее неизвестно. В срезе `items[start:stop]` правая граница исключается. Строки неизменяемы. Для сборки строки из частей используйте `join`.
+
+```python
+def first_flag(events):
+    for index, event in enumerate(events):
+        if event == "flag":
+            return index
+    return None
+```
+
+Пустой вход и отсутствие совпадений требуют отдельного внимания. Подумайте, какие значения имеют счётчики до первого прохода цикла.
+@@
+Among Us
+Позывной экипажа
+def callsign(name):
+Удалите пробелы по краям, разделите строку по произвольным пробельным символам, приведите слова к нижнему регистру и соедините через дефис.
+split без аргументов одновременно убирает пустые части и обрабатывает табуляцию.
+def callsign(name):↵    return '-'.join(name.lower().split())
+callsign('  Blue   Crew ') => 'blue-crew'
+callsign('Red\tMEDIC') => 'red-medic'
+callsign('   ') => ''
+@@
+Counter-Strike 2
+Первая победа
+def first_win(rounds):
+В последовательности 'W' и 'L' верните номер первого выигранного раунда, начиная с 1. Если побед нет, верните None.
+У enumerate можно задать начальный номер.
+def first_win(rounds):↵    for number, result in enumerate(rounds, 1):↵        if result == 'W':↵            return number↵    return None
+first_win('LLWLW') => 3
+first_win(['W', 'L']) => 1
+first_win('LL') => None
+@@
+Celeste
+Длинная серия
+def dash_streak(events):
+В строке символ D означает успешный рывок. Верните максимальное число подряд идущих D. Любой другой символ обрывает серию.
+Храните отдельно текущую длину и лучший результат.
+def dash_streak(events):↵    current = best = 0↵    for event in events:↵        current = current + 1 if event == 'D' else 0↵        best = max(best, current)↵    return best
+dash_streak('DDXDDDXD') => 3
+dash_streak('DDD') => 3
+dash_streak('') => 0
+@@
+Terraria
+Глубина шахты
+def deepest(steps):
+Старт на глубине 0. Положительные целые шаги ведут вниз, отрицательные вверх. Верните наибольшую достигнутую глубину с учётом старта. Отрицательные глубины допустимы.
+Суммируйте шаги по очереди и обновляйте максимум после каждого.
+def deepest(steps):↵    depth = best = 0↵    for step in steps:↵        depth += step↵        best = max(best, depth)↵    return best
+deepest([4, -2, 6, -7]) => 8
+deepest([-4, 1]) => 0
+deepest([]) => 0
+@@
+Mario Kart
+Финишный рывок
+def final_laps(times, count):
+Верните последние count значений списка кругов в исходном порядке. count неотрицателен. Если count больше длины списка, верните копию целиком. При нуле верните пустой список.
+Срез с -0 начинается с начала, поэтому обработайте ноль отдельно.
+def final_laps(times, count):↵    return times[-count:] if count else []
+final_laps([37, 35, 33], 2) => [35, 33]
+final_laps([37, 35], 0) => []
+final_laps([37], 4) => [37]
+@@
+Slay the Spire
+Накопление блока
+def block_needed(cards, incoming):
+Карты блока перечислены в порядке розыгрыша. Их значения и входящий урон — целые неотрицательные. Верните минимальное число карт из начала списка, которое покрывает урон. При нехватке верните None.
+При incoming=0 карт не нужно. Затем останавливайтесь при первом достаточном значении суммы.
+def block_needed(cards, incoming):↵    if incoming == 0:↵        return 0↵    for count, value in enumerate(cards, 1):↵        incoming -= value↵        if incoming <= 0:↵            return count↵    return None
+block_needed([3, 5, 6], 8) => 2
+block_needed([3], 0) => 0
+block_needed([1, 2], 4) => None
+@@
+Tetris
+Заполненные ряды
+def full_rows(board):
+Верните число непустых строк поля, состоящих целиком из '#'. Поле — список строк. Пустая строка и строка с любым другим символом не считаются заполненными.
+all для пустой последовательности возвращает True, поэтому отдельно проверьте непустоту.
+def full_rows(board):↵    return sum(bool(row) and all(cell == '#' for cell in row) for row in board)
+full_rows(['###', '#.#', '###']) => 2
+full_rows(['', ' ', '#']) => 1
+full_rows([]) => 0
+@@
+No Man's Sky
+Заряд для прыжков
+def jumps(fuel, cost):
+У каждого прыжка цена cost, после прыжка топливо уменьшается ровно на эту цену. Верните список остатков после каждого возможного прыжка. fuel неотрицателен, cost положителен, оба целые.
+Повторяйте действие, пока топлива хватает, и записывайте результат после списания.
+def jumps(fuel, cost):↵    remaining = []↵    while fuel >= cost:↵        fuel -= cost↵        remaining.append(fuel)↵    return remaining
+jumps(10, 4) => [6, 2]
+jumps(8, 4) => [4, 0]
+jumps(1, 4) => []
+@@
+Animal Crossing
+Табличка острова
+def island_sign(name, width):
+Снимите пробелы по краям имени и обрежьте его до width символов, затем дополните справа точками до ширины width. width неотрицателен.
+Сначала обрежьте срезом, затем примените str.ljust.
+def island_sign(name, width):↵    return name.strip()[:width].ljust(width, '.')
+island_sign('  Луна ', 6) => 'Луна..'
+island_sign('Island', 3) => 'Isl'
+island_sign('X', 0) => ''
+@@
+Subnautica
+Всплытие
+def ascent(depth, rate):
+Верните список глубин после каждой минуты всплытия, включая ноль. Глубина неотрицательная, скорость положительная, оба целые. При старте на поверхности верните пустой список.
+Ограничьте каждую новую глубину снизу нулём.
+def ascent(depth, rate):↵    route = []↵    while depth > 0:↵        depth = max(0, depth - rate)↵        route.append(depth)↵    return route
+ascent(11, 4) => [7, 3, 0]
+ascent(4, 4) => [0]
+ascent(0, 3) => []

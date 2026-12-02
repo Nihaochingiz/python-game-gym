@@ -1,0 +1,8 @@
+class Adventurer:
+    def __init__(self, name):
+        raise NotImplementedError
+    def role(self):
+        raise NotImplementedError
+class Cleric(Adventurer):
+    def role(self):
+        raise NotImplementedError

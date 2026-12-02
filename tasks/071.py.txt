@@ -1,0 +1,2 @@
+def timing_index(times, target):
+    raise NotImplementedError

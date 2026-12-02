@@ -1,0 +1,2 @@
+def best_time(db, track):
+    raise NotImplementedError

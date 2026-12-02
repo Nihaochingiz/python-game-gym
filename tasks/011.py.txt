@@ -1,0 +1,2 @@
+def callsign(name):
+    raise NotImplementedError

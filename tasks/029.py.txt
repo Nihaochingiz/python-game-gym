@@ -1,0 +1,2 @@
+def upgraded(copies):
+    raise NotImplementedError

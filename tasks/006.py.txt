@@ -1,0 +1,2 @@
+def harvest_day(planted, growth_days):
+    raise NotImplementedError

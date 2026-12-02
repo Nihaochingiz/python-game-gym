@@ -1,0 +1,2 @@
+def encounters(tree):
+    raise NotImplementedError

@@ -1,0 +1,2 @@
+def tag_mode(func):
+    raise NotImplementedError

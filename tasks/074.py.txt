@@ -1,0 +1,2 @@
+def district_total(city):
+    raise NotImplementedError
