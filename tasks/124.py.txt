@@ -1,0 +1,2 @@
+def round_card(player, kills, survived):
+    raise NotImplementedError

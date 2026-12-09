@@ -1,0 +1,125 @@
+# Аннотации типов Python
+
+Аннотации описывают аргументы и результат функции. Python сам по себе их не проверяет. Редактор и статический анализатор используют их, чтобы подсказать методы и заметить несовместимые типы. В этом модуле автотесты проверяют и результат вызова, и аннотации в объявлении функции.
+
+```python
+def find_checkpoint(times: dict[str, int], name: str) -> int | None:
+    return times.get(name)
+```
+
+`int | None` описывает два возможных результата, а `Literal` ограничивает набор значений. `TypedDict` описывает ключи словаря и тип каждого поля. `Iterable[T]` принимает любой источник элементов типа T, а `Iterator[T]` также поддерживает `next`. Эти типы можно импортировать из `collections.abc`.
+
+Одна переменная типа `T` связывает тип элемента на входе с типом результата. `Callable` описывает сигнатуру передаваемой функции. `Protocol` описывает поведение объекта по его методам. `@overload` задаёт несколько сигнатур для одной реализации, когда конкретный тип результата зависит от типа аргумента.
+@@
+Counter-Strike 2
+Деньги после раунда
+def round_balance(balance, reward):
+Верните сумму текущего баланса и награды. Оба аргумента и возвращаемое значение аннотируйте как int. Суммы заданы целыми числами.
+Тип параметра записывают после двоеточия, тип результата после стрелки.
+def round_balance(balance: int, reward: int) -> int:↵    return balance + reward
+round_balance(1200, 300) => 1500
+round_balance(0, 0) => 0
+__import__('typing').get_type_hints(round_balance) => {'balance': int, 'reward': int, 'return': int}
+@@
+Counter-Strike 2
+Пинг игрока по нику
+def player_ping(pings, player):
+pings — словарь, где ключ str, а значение int. player — строка. Верните пинг игрока или None, если его нет. Аннотируйте pings как dict[str, int], player как str, результат как int | None. Нулевой пинг допустим.
+dict.get возвращает None для отсутствующего ключа и сохраняет реально записанный ноль.
+def player_ping(pings: dict[str, int], player: str) -> int | None:↵    return pings.get(player)
+player_ping({'Ada': 21, 'Lin': 0}, 'Lin') => 0
+player_ping({'Ada': 21}, 'Lin') => None
+player_ping({'Ada': 21}, 'Ada') => 21
+__import__('typing').get_type_hints(player_ping) => {'pings': dict[str, int], 'player': str, 'return': int | None}
+@@
+Counter-Strike 2
+Победитель раунда
+def winning_side(ct, t):
+ct и t — целые числа живых игроков. Побеждает сторона с большим числом игроков. Верните 'CT', 'T' или 'draw' при равенстве. Аннотируйте параметры как int, результат как Literal['CT', 'T', 'draw'].
+Импортируйте Literal из typing. Он задаёт именно допустимые значения результата.
+from typing import Literal↵↵def winning_side(ct: int, t: int) -> Literal['CT', 'T', 'draw']:↵    if ct == t:↵        return 'draw'↵    return 'CT' if ct > t else 'T'
+winning_side(2, 1) => 'CT'
+winning_side(0, 0) => 'draw'
+winning_side(1, 2) => 'T'
+__import__('typing').get_type_hints(winning_side) => {'ct': int, 't': int, 'return': __import__('typing').Literal['CT', 'T', 'draw']}
+@@
+Counter-Strike 2
+Карточка статистики раунда
+def round_card(player, kills, survived):
+Объявите RoundCard через typing.TypedDict с обязательными полями player: str, kills: int и survived: bool. Функция собирает такой словарь из трёх параметров. Аннотируйте параметры типами полей, а результат — RoundCard.
+Объявление TypedDict похоже на обычный класс с аннотациями полей. Значение можно вернуть как обычный словарь.
+from typing import TypedDict↵↵class RoundCard(TypedDict):↵    player: str↵    kills: int↵    survived: bool↵↵def round_card(player: str, kills: int, survived: bool) -> RoundCard:↵    return {'player': player, 'kills': kills, 'survived': survived}
+round_card('Ada', 3, True) => {'player': 'Ada', 'kills': 3, 'survived': True}
+round_card('Lin', 0, False) => {'player': 'Lin', 'kills': 0, 'survived': False}
+(__import__('typing').is_typeddict(RoundCard), RoundCard.__required_keys__, __import__('typing').get_type_hints(RoundCard)) => (True, frozenset({'player', 'kills', 'survived'}), {'player': str, 'kills': int, 'survived': bool})
+__import__('typing').get_type_hints(round_card) => {'player': str, 'kills': int, 'survived': bool, 'return': RoundCard}
+@@
+Counter-Strike 2
+Ленивый поток выигранных раундов
+def won_rounds(results):
+results — итерируемая последовательность строк 'W' и 'L'. Лениво выдавайте целые номера выигранных раундов, начиная нумерацию с 1. Аннотируйте results как Iterable[str], а результат как Iterator[int]. Поддержите однопроходный вход.
+Генератор на yield уже поддерживает next. enumerate умеет начинать с 1.
+from collections.abc import Iterable, Iterator↵↵def won_rounds(results: Iterable[str]) -> Iterator[int]:↵    for number, result in enumerate(results, 1):↵        if result == 'W':↵            yield number
+list(won_rounds(iter('LWWL'))) => [2, 3]
+list(won_rounds('')) => []
+(lambda results: (next(won_rounds(results)), next(results)))(iter('LWL')) => (2, 'L')
+__import__('typing').get_type_hints(won_rounds) => {'results': __import__('collections.abc', fromlist=['Iterable']).Iterable[str], 'return': __import__('collections.abc', fromlist=['Iterator']).Iterator[int]}
+@@
+Dota 2
+Псевдоним типа для награды
+def gold_totals(events):
+Объявите GoldEvent как псевдоним tuple[str, int] с помощью GoldEvent: TypeAlias = tuple[str, int]. Имя в паре обозначает героя, число — полученное золото. Суммируйте награды по героям. Аннотируйте events как list[GoldEvent], результат как dict[str, int].
+Импортируйте TypeAlias из typing. Псевдоним можно вставлять внутрь параметризованного списка.
+from typing import TypeAlias↵↵GoldEvent: TypeAlias = tuple[str, int]↵↵def gold_totals(events: list[GoldEvent]) -> dict[str, int]:↵    totals = {}↵    for hero, gold in events:↵        totals[hero] = totals.get(hero, 0) + gold↵    return totals
+gold_totals([('Axe', 100), ('Lina', 90), ('Axe', 20)]) => {'Axe': 120, 'Lina': 90}
+gold_totals([]) => {}
+GoldEvent => tuple[str, int]
+__import__('typing').get_type_hints(__import__('solution')).get('GoldEvent') => __import__('typing').TypeAlias
+__import__('typing').get_type_hints(gold_totals) => {'events': list[GoldEvent], 'return': dict[str, int]}
+@@
+Dota 2
+Первый доступный предмет
+def first_item(items):
+Функция возвращает первый элемент любого итерируемого источника или None, если источник пуст. Объявите модульную переменную типа T через TypeVar('T'). Аннотируйте items как Iterable[T], результат как T | None. Читайте не более одного элемента.
+У next можно указать значение по умолчанию. Одна переменная T связывает вход и результат.
+from collections.abc import Iterable↵from typing import TypeVar↵↵T = TypeVar('T')↵↵def first_item(items: Iterable[T]) -> T | None:↵    return next(iter(items), None)
+first_item(iter(['blink', 'boots'])) => 'blink'
+first_item([]) => None
+(lambda items: (first_item(items), next(items)))(iter([7, 9])) => (7, 9)
+isinstance(T, __import__('typing').TypeVar) => True
+__import__('typing').get_type_hints(first_item) => {'items': __import__('collections.abc', fromlist=['Iterable']).Iterable[T], 'return': T | None}
+@@
+Dota 2
+Фильтр событий с функцией
+def select_events(events, keep):
+Верните список строк из events, для которых keep вернул True. Проверяйте каждое событие один раз и сохраняйте порядок. Аннотируйте events как list[str], keep как Callable[[str], bool], результат как list[str].
+У Callable первый параметр — список типов аргументов, второй — тип результата.
+from collections.abc import Callable↵↵def select_events(events: list[str], keep: Callable[[str], bool]) -> list[str]:↵    return [event for event in events if keep(event)]
+select_events(['rune:haste', 'ward', 'rune:regen'], lambda event: event.startswith('rune:')) => ['rune:haste', 'rune:regen']
+select_events([], lambda _: True) => []
+(lambda calls: (select_events(['a', 'b'], lambda event: calls.append(event) is None), calls))([]) => (['a', 'b'], ['a', 'b'])
+__import__('typing').get_type_hints(select_events) => {'events': list[str], 'keep': __import__('collections.abc', fromlist=['Callable']).Callable[[str], bool], 'return': list[str]}
+@@
+Dota 2
+Протокол источника золота
+def party_gold(left, right):
+Объявите GoldSource, наследующий typing.Protocol, с методом gold(self) -> int. party_gold принимает два объекта GoldSource и возвращает сумму результатов их методов gold. Аннотируйте оба параметра как GoldSource, результат как int. Объекты могут реализовать этот метод без наследования от GoldSource.
+В методе протокола достаточно троеточия. В функции можно просто вызвать методы обоих объектов.
+from typing import Protocol↵↵class GoldSource(Protocol):↵    def gold(self) -> int:↵        ...↵↵def party_gold(left: GoldSource, right: GoldSource) -> int:↵    return left.gold() + right.gold()
+party_gold(type('Hero', (), {'gold': lambda self: 70})(), type('Courier', (), {'gold': lambda self: 10})()) => 80
+party_gold(type('Empty', (), {'gold': lambda self: 0})(), type('Empty', (), {'gold': lambda self: 0})()) => 0
+__import__('typing').Protocol in GoldSource.__bases__ => True
+__import__('typing').get_type_hints(GoldSource.gold) => {'return': int}
+__import__('typing').get_type_hints(party_gold) => {'left': GoldSource, 'right': GoldSource, 'return': int}
+@@
+Dota 2
+Два формата длительности
+def duration_seconds(value):
+Для целого числа секунд верните строку 'M:SS' без ведущих нулей у минут. Для строки 'M:SS' верните целое число секунд. Входы корректны, время неотрицательно, секунды в строке от 00 до 59. Объявите две сигнатуры @overload, сначала int → str, затем str → int. У реализации аннотируйте аргумент и результат как int | str.
+Добавьте две функции с @overload и телом из троеточия, затем одну обычную реализацию. Для форматирования остатка используйте :02d.
+from typing import overload↵↵@overload↵def duration_seconds(value: int) -> str: ...↵↵@overload↵def duration_seconds(value: str) -> int: ...↵↵def duration_seconds(value: int | str) -> int | str:↵    if isinstance(value, int):↵        minutes, seconds = divmod(value, 60)↵        return f'{minutes}:{seconds:02d}'↵    minutes_text, seconds_text = value.split(':')↵    return int(minutes_text) * 60 + int(seconds_text)
+duration_seconds(125) => '2:05'
+duration_seconds('0:09') => 9
+duration_seconds(0) => '0:00'
+[__import__('typing').get_type_hints(signature) for signature in __import__('typing').get_overloads(duration_seconds)] => [{'value': int, 'return': str}, {'value': str, 'return': int}]
+__import__('typing').get_type_hints(duration_seconds) => {'value': int | str, 'return': int | str}

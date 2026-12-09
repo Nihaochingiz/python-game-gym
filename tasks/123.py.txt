@@ -1,0 +1,2 @@
+def winning_side(ct, t):
+    raise NotImplementedError

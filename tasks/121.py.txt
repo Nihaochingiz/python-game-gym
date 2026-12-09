@@ -1,0 +1,2 @@
+def round_balance(balance, reward):
+    raise NotImplementedError

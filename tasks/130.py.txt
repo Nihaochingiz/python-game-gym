@@ -1,0 +1,2 @@
+def duration_seconds(value):
+    raise NotImplementedError
